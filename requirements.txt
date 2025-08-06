@@ -1,5 +1,5 @@
-# LOGAPI - Interactive Log Analysis Server
-# Core dependencies for log server and browser automation
+# LogHawk - Advanced Log Analysis Platform
+# Core dependencies for LogHawk log analysis platform and browser automation
 
 # Web framework and server
 fastapi==0.116.0

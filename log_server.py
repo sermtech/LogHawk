@@ -9,7 +9,11 @@ app = FastAPI()
 
 # Default folders
 backend_log_folder = "./logs"
-frontend_log_folder = "./frontend_logs"
+frontend_log_folder = "./logs"
+
+# Ensure logs directory exists
+os.makedirs(backend_log_folder, exist_ok=True)
+os.makedirs(frontend_log_folder, exist_ok=True)
 
 # Comprehensive filter categories
 FILTER_CATEGORIES = {
@@ -139,7 +143,7 @@ HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Advanced Log Analyzer - Multi-Stack Debugging</title>
+    <title>LogHawk - Advanced Log Analysis Platform</title>
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
                background: #f8f9fa; padding: 20px; margin: 0; color: #212529; }}
@@ -238,7 +242,8 @@ HTML_TEMPLATE = """
 </head>
 <body>
     <div class="container">
-        <h1>🔍 Advanced Log Analyzer</h1>
+        <h1>🦅 LogHawk</h1>
+        <p style="text-align: center; color: #6c757d; margin-top: -20px; margin-bottom: 30px; font-size: 16px;">Advanced Multi-Technology Log Analysis Platform</p>
         <form method="post" id="logForm">
             <!-- Folder Selection -->
             <div class="folder-section">
@@ -760,7 +765,7 @@ async def scan_logs(request: Request):
     )
     return HTMLResponse(content=html)
 
-# API Endpoints for Claude Code Integration
+# LogHawk API Endpoints for Claude Code Integration
 @app.get("/api/logs")
 async def get_all_logs(
     max_files: int = 3, 
@@ -770,7 +775,7 @@ async def get_all_logs(
     preset: Optional[str] = None,
     use_regex: bool = False
 ) -> Dict[str, Any]:
-    """Get all logs in JSON format for Claude Code with advanced filtering"""
+    """Get all logs in JSON format from LogHawk with advanced filtering for Claude Code integration"""
     
     # Parse parameters
     selected_categories = [cat.strip() for cat in categories.split(",") if cat.strip()] if categories else None
@@ -811,7 +816,7 @@ async def get_backend_logs(
     preset: Optional[str] = None,
     use_regex: bool = False
 ) -> Dict[str, Any]:
-    """Get only backend logs in JSON format with advanced filtering"""
+    """Get only backend logs in JSON format from LogHawk with advanced filtering"""
     selected_categories = [cat.strip() for cat in categories.split(",") if cat.strip()] if categories else None
     custom_keywords_list = [kw.strip() for kw in custom_keywords.split(",") if kw.strip()] if custom_keywords else None
     
@@ -842,7 +847,7 @@ async def get_frontend_logs(
     preset: Optional[str] = None,
     use_regex: bool = False
 ) -> Dict[str, Any]:
-    """Get only frontend logs in JSON format with advanced filtering"""
+    """Get only frontend logs in JSON format from LogHawk with advanced filtering"""
     selected_categories = [cat.strip() for cat in categories.split(",") if cat.strip()] if categories else None
     custom_keywords_list = [kw.strip() for kw in custom_keywords.split(",") if kw.strip()] if custom_keywords else None
     
@@ -867,7 +872,7 @@ async def get_frontend_logs(
 # Folder browsing endpoint
 @app.get("/api/browse")
 async def browse_folders(path: str = ".") -> Dict[str, Any]:
-    """Browse filesystem for folder selection"""
+    """Browse filesystem for LogHawk folder selection"""
     try:
         # Normalize and resolve path
         path = os.path.abspath(path)

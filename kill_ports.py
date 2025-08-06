@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Port Management Utility for LOGAPI
-Kills processes on ports used by the application and optionally restarts services
+Port Management Utility for LogHawk
+Kills processes on ports used by LogHawk and optionally restarts services
 """
 
 import subprocess
@@ -14,7 +14,7 @@ from typing import List, Dict, Optional
 class PortManager:
     def __init__(self):
         self.is_windows = platform.system().lower() == "windows"
-        self.app_ports = [8765]  # Default port for log server
+        self.app_ports = [8765]  # Default port for LogHawk server
         
     def find_process_on_port(self, port: int) -> Optional[Dict[str, str]]:
         """Find process using specified port"""
@@ -132,32 +132,32 @@ class PortManager:
         return results
     
     def start_log_server(self, background: bool = True):
-        """Start the log server"""
-        print("[START] Starting log server...")
+        """Start the LogHawk server"""
+        print("[START] Starting LogHawk server...")
         
         try:
             if background:
                 if self.is_windows:
                     # Windows: start in new window
                     subprocess.Popen(
-                        ["python", "run_logapi.py"], 
+                        ["python", "run_loghawk.py"], 
                         creationflags=subprocess.CREATE_NEW_CONSOLE
                     )
                 else:
                     # Unix: start in background
                     subprocess.Popen(
-                        ["python", "run_logapi.py"], 
+                        ["python", "run_loghawk.py"], 
                         stdout=subprocess.DEVNULL, 
                         stderr=subprocess.DEVNULL
                     )
-                print("[OK] Log server started in background")
+                print("[OK] LogHawk server started in background")
                 print("[INFO] Access at: http://127.0.0.1:8765")
             else:
                 # Foreground - this will block
-                subprocess.run(["python", "run_logapi.py"])
+                subprocess.run(["python", "run_loghawk.py"])
                 
         except Exception as e:
-            print(f"[ERROR] Failed to start log server: {e}")
+            print(f"[ERROR] Failed to start LogHawk server: {e}")
     
     def status(self, ports: List[int] = None):
         """Show status of ports"""
@@ -180,7 +180,7 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(
-        description="Port Management Utility for LOGAPI",
+        description="Port Management Utility for LogHawk",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -188,8 +188,8 @@ Examples:
   python kill_ports.py kill               # Kill processes on default ports (interactive)
   python kill_ports.py kill --force       # Kill processes without confirmation
   python kill_ports.py kill -p 8765 3000  # Kill specific ports
-  python kill_ports.py restart            # Kill and restart log server
-  python kill_ports.py start              # Start log server only
+  python kill_ports.py restart            # Kill and restart LogHawk server
+  python kill_ports.py start              # Start LogHawk server only
         """
     )
     
@@ -239,7 +239,7 @@ Examples:
         manager.start_log_server(background=not args.foreground)
         
     elif args.action == "restart":
-        print("[RESTART] Restarting log server...")
+        print("[RESTART] Restarting LogHawk server...")
         # Kill existing processes
         results = manager.kill_ports([8765], force=True)
         if results.get(8765, False):

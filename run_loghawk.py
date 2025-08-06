@@ -1,4 +1,5 @@
-# run_logapi.py
+# LogHawk Application Server
+# Entry point for LogHawk - Advanced Log Analysis Platform
 
 import uvicorn
 

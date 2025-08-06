@@ -6,7 +6,7 @@ A simple FastAPI server to serve backend and frontend log files for analysis by 
 
 1. **Start the server:**
    ```bash
-   python run_logapi.py
+   python run_loghawk.py
    ```
    Server runs on `http://127.0.0.1:8765`
 
