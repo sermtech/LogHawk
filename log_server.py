@@ -7,13 +7,45 @@ from typing import List, Dict, Any, Optional, Set
 
 app = FastAPI()
 
-# Default folders
-backend_log_folder = "./logs"
-frontend_log_folder = "./logs"
+# Configuration class for dynamic path management
+class LogHawkConfig:
+    def __init__(self, backend_folder: str = "./logs", frontend_folder: str = "./logs"):
+        self.backend_folder = backend_folder
+        self.frontend_folder = frontend_folder
+        # Ensure directories exist
+        self._ensure_directories()
+    
+    def _ensure_directories(self):
+        """Ensure both log directories exist"""
+        os.makedirs(self.backend_folder, exist_ok=True)
+        os.makedirs(self.frontend_folder, exist_ok=True)
+    
+    def update_backend_folder(self, folder: str):
+        """Update backend folder path"""
+        self.backend_folder = folder
+        os.makedirs(self.backend_folder, exist_ok=True)
+    
+    def update_frontend_folder(self, folder: str):
+        """Update frontend folder path"""
+        self.frontend_folder = folder
+        os.makedirs(self.frontend_folder, exist_ok=True)
+    
+    def update_folders(self, backend: str = None, frontend: str = None):
+        """Update one or both folder paths"""
+        if backend:
+            self.update_backend_folder(backend)
+        if frontend:
+            self.update_frontend_folder(frontend)
+    
+    def get_folders(self) -> Dict[str, str]:
+        """Get current folder configuration"""
+        return {
+            "backend": self.backend_folder,
+            "frontend": self.frontend_folder
+        }
 
-# Ensure logs directory exists
-os.makedirs(backend_log_folder, exist_ok=True)
-os.makedirs(frontend_log_folder, exist_ok=True)
+# Global configuration instance
+config = LogHawkConfig()
 
 # Comprehensive filter categories
 FILTER_CATEGORIES = {
@@ -709,12 +741,12 @@ def filter_logs_from_folder(
 @app.get("/", response_class=HTMLResponse)
 async def index():
     import json
-    backend_logs = filter_logs_from_folder(backend_log_folder, max_lines=500)
-    frontend_logs = filter_logs_from_folder(frontend_log_folder, max_lines=500)
+    backend_logs = filter_logs_from_folder(config.backend_folder, max_lines=500)
+    frontend_logs = filter_logs_from_folder(config.frontend_folder, max_lines=500)
     
     html = HTML_TEMPLATE.format(
-        backend=backend_log_folder,
-        frontend=frontend_log_folder,
+        backend=config.backend_folder,
+        frontend=config.frontend_folder,
         max_files=3,
         max_lines=500,
         backend_logs=backend_logs,
@@ -729,11 +761,12 @@ async def index():
 async def scan_logs(request: Request):
     import json
     form = await request.form()
-    backend = form.get("backend", backend_log_folder)
-    frontend = form.get("frontend", frontend_log_folder)
+    backend = form.get("backend", config.backend_folder)
+    frontend = form.get("frontend", config.frontend_folder)
     
-    # Form paths received from user
-    # backend and frontend variables now contain the user's custom paths
+    # Persist path selections if they differ from current config
+    if backend != config.backend_folder or frontend != config.frontend_folder:
+        config.update_folders(backend=backend, frontend=frontend)
     
     # Parse form parameters
     try:
@@ -794,18 +827,18 @@ async def get_all_logs(
     custom_keywords_list = [kw.strip() for kw in custom_keywords.split(",") if kw.strip()] if custom_keywords else None
     
     backend_logs = filter_logs_from_folder(
-        backend_log_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
+        config.backend_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
     )
     frontend_logs = filter_logs_from_folder(
-        frontend_log_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
+        config.frontend_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
     )
     
     return {
         "backend_logs": backend_logs,
         "frontend_logs": frontend_logs,
         "folders": {
-            "backend": backend_log_folder,
-            "frontend": frontend_log_folder
+            "backend": config.backend_folder,
+            "frontend": config.frontend_folder
         },
         "filters": {
             "categories": selected_categories,
@@ -833,11 +866,11 @@ async def get_backend_logs(
     custom_keywords_list = [kw.strip() for kw in custom_keywords.split(",") if kw.strip()] if custom_keywords else None
     
     logs = filter_logs_from_folder(
-        backend_log_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
+        config.backend_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
     )
     return {
         "logs": logs,
-        "folder": backend_log_folder,
+        "folder": config.backend_folder,
         "filters": {
             "categories": selected_categories,
             "custom_keywords": custom_keywords_list,
@@ -864,11 +897,11 @@ async def get_frontend_logs(
     custom_keywords_list = [kw.strip() for kw in custom_keywords.split(",") if kw.strip()] if custom_keywords else None
     
     logs = filter_logs_from_folder(
-        frontend_log_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
+        config.frontend_folder, max_files, max_lines, selected_categories, custom_keywords_list, preset, use_regex
     )
     return {
         "logs": logs,
-        "folder": frontend_log_folder,
+        "folder": config.frontend_folder,
         "filters": {
             "categories": selected_categories,
             "custom_keywords": custom_keywords_list,
@@ -925,4 +958,43 @@ async def browse_folders(path: str = ".") -> Dict[str, Any]:
             "current_path": os.path.abspath(".").replace("\\", "/"),
             "parent_path": None,
             "directories": []
+        }
+
+# Path management endpoints
+@app.get("/api/paths")
+async def get_current_paths() -> Dict[str, str]:
+    """Get current configured log folder paths"""
+    return config.get_folders()
+
+@app.post("/api/paths")
+async def update_paths(request: Request) -> Dict[str, Any]:
+    """Update log folder paths"""
+    try:
+        # Handle both JSON and form data
+        content_type = request.headers.get("content-type", "")
+        
+        if "application/json" in content_type:
+            data = await request.json()
+            backend = data.get("backend")
+            frontend = data.get("frontend")
+        else:
+            # Handle form data
+            form = await request.form()
+            backend = form.get("backend")
+            frontend = form.get("frontend")
+        
+        # Update configuration
+        config.update_folders(backend=backend, frontend=frontend)
+        
+        return {
+            "success": True,
+            "message": "Paths updated successfully",
+            "folders": config.get_folders()
+        }
+        
+    except Exception as e:
+        return {
+            "success": False,
+            "message": f"Error updating paths: {str(e)}",
+            "folders": config.get_folders()
         }
