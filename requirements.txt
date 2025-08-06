@@ -1,0 +1,17 @@
+# LOGAPI - Interactive Log Analysis Server
+# Core dependencies for log server and browser automation
+
+# Web framework and server
+fastapi==0.116.0
+uvicorn==0.35.0
+
+# Browser automation for log capture
+playwright==1.40.0
+
+# Standard library dependencies (no version pinning needed)
+# - os (built-in)
+# - pathlib (built-in) 
+# - datetime (built-in)
+# - json (built-in)
+# - asyncio (built-in)
+# - typing (built-in)
