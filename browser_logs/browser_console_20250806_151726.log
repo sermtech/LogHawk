@@ -1,0 +1,147 @@
+# LogHawk Browser Console Capture
+# Session: 20250806_151726
+# Total messages: 96
+# Captured: 2025-08-06 15:19:32
+
+2025-08-06 15:19:32.104 [DEBUG] [vite] connecting...
+2025-08-06 15:19:32.106 [DEBUG] [vite] connected.
+2025-08-06 15:19:32.107 [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+2025-08-06 15:19:32.107 [LOG] 🚀 [shsym4zn4] API REQUEST START: {timestamp: 2025-08-06T19:17:48.304Z, method: GET, url: /api/vix/current, endpoint: /api/vix/current, headers: undefined}
+2025-08-06 15:19:32.108 [LOG] 🚀 [y8m6pwu3d] API REQUEST START: {timestamp: 2025-08-06T19:17:48.308Z, method: GET, url: /api/bot/status, endpoint: /api/bot/status, headers: undefined}
+2025-08-06 15:19:32.108 [LOG] 🚀 [kv2vlz57q] API REQUEST START: {timestamp: 2025-08-06T19:17:48.309Z, method: GET, url: /api/environment/status, endpoint: /api/environment/status, headers: undefined}
+2025-08-06 15:19:32.109 [LOG] 🚀 [jfvt83o7m] API REQUEST START: {timestamp: 2025-08-06T19:17:48.310Z, method: GET, url: /api/market-data/hours, endpoint: /api/market-data/hours, headers: undefined}
+2025-08-06 15:19:32.110 [LOG] 🚀 [9wg8wjbfc] API REQUEST START: {timestamp: 2025-08-06T19:17:48.311Z, method: GET, url: /api/account, endpoint: /api/account, headers: undefined}
+2025-08-06 15:19:32.110 [LOG] 🚀 [chff23dbn] API REQUEST START: {timestamp: 2025-08-06T19:17:48.312Z, method: GET, url: /api/account/daily-pnl, endpoint: /api/account/daily-pnl, headers: undefined}
+2025-08-06 15:19:32.111 [LOG] 🚀 [j68yvhlqd] API REQUEST START: {timestamp: 2025-08-06T19:17:48.313Z, method: GET, url: /api/performance/summary?period=today, endpoint: /api/performance/summary?period=today, headers: undefined}
+2025-08-06 15:19:32.111 [LOG] 🚀 [4its73sbn] API REQUEST START: {timestamp: 2025-08-06T19:17:48.314Z, method: GET, url: /api/positions/recent?limit=3, endpoint: /api/positions/recent?limit=3, headers: undefined}
+2025-08-06 15:19:32.112 [WARNING] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+2025-08-06 15:19:32.112 [WARNING] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+2025-08-06 15:19:32.112 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.113 [LOG] 📡 [shsym4zn4] API RESPONSE: {timestamp: 2025-08-06T19:17:48.365Z, status: 500, statusText: Internal Server Error, responseTime: 61ms, headers: Object}
+2025-08-06 15:19:32.114 [WARNING] ⚠️ [shsym4zn4] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-vix-queries.ts:12:26)
+2025-08-06 15:19:32.115 [ERROR] ❌ [shsym4zn4] API ERROR: {timestamp: 2025-08-06T19:17:48.366Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.115 [ERROR] 💥 [shsym4zn4] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.366Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 62ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…rontend-react/src/hooks/use-vix-queries.ts:12:26)}
+2025-08-06 15:19:32.116 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.116 [LOG] 📡 [y8m6pwu3d] API RESPONSE: {timestamp: 2025-08-06T19:17:48.367Z, status: 500, statusText: Internal Server Error, responseTime: 59ms, headers: Object}
+2025-08-06 15:19:32.116 [WARNING] ⚠️ [y8m6pwu3d] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-bot-queries.ts:12:26)
+2025-08-06 15:19:32.117 [ERROR] ❌ [y8m6pwu3d] API ERROR: {timestamp: 2025-08-06T19:17:48.367Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.117 [ERROR] 💥 [y8m6pwu3d] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.367Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 59ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…rontend-react/src/hooks/use-bot-queries.ts:12:26)}
+2025-08-06 15:19:32.117 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.117 [LOG] 📡 [kv2vlz57q] API RESPONSE: {timestamp: 2025-08-06T19:17:48.368Z, status: 500, statusText: Internal Server Error, responseTime: 59ms, headers: Object}
+2025-08-06 15:19:32.118 [WARNING] ⚠️ [kv2vlz57q] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-environment-queries.ts:7:24)
+2025-08-06 15:19:32.118 [ERROR] ❌ [kv2vlz57q] API ERROR: {timestamp: 2025-08-06T19:17:48.368Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.119 [ERROR] 💥 [kv2vlz57q] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.368Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 59ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…-react/src/hooks/use-environment-queries.ts:7:24)}
+2025-08-06 15:19:32.119 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.120 [LOG] 📡 [jfvt83o7m] API RESPONSE: {timestamp: 2025-08-06T19:17:48.368Z, status: 500, statusText: Internal Server Error, responseTime: 58ms, headers: Object}
+2025-08-06 15:19:32.121 [WARNING] ⚠️ [jfvt83o7m] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-market-data-queries.ts:8:24)
+2025-08-06 15:19:32.122 [ERROR] ❌ [jfvt83o7m] API ERROR: {timestamp: 2025-08-06T19:17:48.369Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.122 [ERROR] 💥 [jfvt83o7m] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.369Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 59ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…-react/src/hooks/use-market-data-queries.ts:8:24)}
+2025-08-06 15:19:32.123 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.123 [LOG] 📡 [9wg8wjbfc] API RESPONSE: {timestamp: 2025-08-06T19:17:48.369Z, status: 500, statusText: Internal Server Error, responseTime: 58ms, headers: Object}
+2025-08-06 15:19:32.126 [WARNING] ⚠️ [9wg8wjbfc] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-account-queries.ts:21:24)
+2025-08-06 15:19:32.126 [ERROR] ❌ [9wg8wjbfc] API ERROR: {timestamp: 2025-08-06T19:17:48.369Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.127 [ERROR] 💥 [9wg8wjbfc] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.369Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 58ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…end-react/src/hooks/use-account-queries.ts:21:24)}
+2025-08-06 15:19:32.128 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.128 [LOG] 📡 [chff23dbn] API RESPONSE: {timestamp: 2025-08-06T19:17:48.370Z, status: 500, statusText: Internal Server Error, responseTime: 58ms, headers: Object}
+2025-08-06 15:19:32.129 [WARNING] ⚠️ [chff23dbn] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-account-queries.ts:41:26)
+2025-08-06 15:19:32.130 [ERROR] ❌ [chff23dbn] API ERROR: {timestamp: 2025-08-06T19:17:48.370Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.131 [ERROR] 💥 [chff23dbn] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.370Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 58ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…end-react/src/hooks/use-account-queries.ts:41:26)}
+2025-08-06 15:19:32.131 [LOG] 🚀 [80ewan28x] API REQUEST START: {timestamp: 2025-08-06T19:17:48.370Z, method: GET, url: /api/account, endpoint: /api/account, headers: undefined}
+2025-08-06 15:19:32.133 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.133 [LOG] 📡 [j68yvhlqd] API RESPONSE: {timestamp: 2025-08-06T19:17:48.370Z, status: 500, statusText: Internal Server Error, responseTime: 57ms, headers: Object}
+2025-08-06 15:19:32.133 [WARNING] ⚠️ [j68yvhlqd] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-performance-queries.ts:8:24)
+2025-08-06 15:19:32.134 [ERROR] ❌ [j68yvhlqd] API ERROR: {timestamp: 2025-08-06T19:17:48.371Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.134 [ERROR] 💥 [j68yvhlqd] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.371Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 58ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…-react/src/hooks/use-performance-queries.ts:8:24)}
+2025-08-06 15:19:32.134 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.135 [LOG] 📡 [4its73sbn] API RESPONSE: {timestamp: 2025-08-06T19:17:48.371Z, status: 500, statusText: Internal Server Error, responseTime: 57ms, headers: Object}
+2025-08-06 15:19:32.135 [WARNING] ⚠️ [4its73sbn] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-position-queries.ts:82:32)
+2025-08-06 15:19:32.135 [ERROR] ❌ [4its73sbn] API ERROR: {timestamp: 2025-08-06T19:17:48.371Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.135 [ERROR] 💥 [4its73sbn] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.371Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 57ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…nd-react/src/hooks/use-position-queries.ts:82:32)}
+2025-08-06 15:19:32.136 [ERROR] Failed to fetch recent positions: Error: HTTP 500: Internal Server Error
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:66:15)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-position-queries.ts:82:32)
+2025-08-06 15:19:32.136 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.136 [LOG] 📡 [80ewan28x] API RESPONSE: {timestamp: 2025-08-06T19:17:48.381Z, status: 500, statusText: Internal Server Error, responseTime: 11ms, headers: Object}
+2025-08-06 15:19:32.136 [WARNING] ⚠️ [80ewan28x] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-account-queries.ts:44:33)
+2025-08-06 15:19:32.137 [ERROR] ❌ [80ewan28x] API ERROR: {timestamp: 2025-08-06T19:17:48.381Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.137 [ERROR] 💥 [80ewan28x] API EXCEPTION: {timestamp: 2025-08-06T19:17:48.381Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 11ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…end-react/src/hooks/use-account-queries.ts:44:33)}
+2025-08-06 15:19:32.137 [ERROR] WebSocket connection to 'ws://localhost:8080/ws/' failed: Connection closed before receiving a handshake response
+2025-08-06 15:19:32.138 [LOG] 🚀 [05nja8mbn] API REQUEST START: {timestamp: 2025-08-06T19:17:49.374Z, method: GET, url: /api/vix/current, endpoint: /api/vix/current, headers: undefined}
+2025-08-06 15:19:32.138 [LOG] 🚀 [262nrk02m] API REQUEST START: {timestamp: 2025-08-06T19:17:49.376Z, method: GET, url: /api/bot/status, endpoint: /api/bot/status, headers: undefined}
+2025-08-06 15:19:32.138 [LOG] 🚀 [0f4s4obb4] API REQUEST START: {timestamp: 2025-08-06T19:17:49.376Z, method: GET, url: /api/environment/status, endpoint: /api/environment/status, headers: undefined}
+2025-08-06 15:19:32.139 [LOG] 🚀 [fnkl9l4ml] API REQUEST START: {timestamp: 2025-08-06T19:17:49.377Z, method: GET, url: /api/market-data/hours, endpoint: /api/market-data/hours, headers: undefined}
+2025-08-06 15:19:32.139 [LOG] 🚀 [lh43h24me] API REQUEST START: {timestamp: 2025-08-06T19:17:49.378Z, method: GET, url: /api/account, endpoint: /api/account, headers: undefined}
+2025-08-06 15:19:32.139 [LOG] 🚀 [vi7oqb4x9] API REQUEST START: {timestamp: 2025-08-06T19:17:49.378Z, method: GET, url: /api/performance/summary?period=today, endpoint: /api/performance/summary?period=today, headers: undefined}
+2025-08-06 15:19:32.139 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.139 [LOG] 📡 [05nja8mbn] API RESPONSE: {timestamp: 2025-08-06T19:17:49.380Z, status: 500, statusText: Internal Server Error, responseTime: 6ms, headers: Object}
+2025-08-06 15:19:32.140 [WARNING] ⚠️ [05nja8mbn] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-vix-queries.ts:12:26)
+2025-08-06 15:19:32.140 [ERROR] ❌ [05nja8mbn] API ERROR: {timestamp: 2025-08-06T19:17:49.380Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.140 [ERROR] 💥 [05nja8mbn] API EXCEPTION: {timestamp: 2025-08-06T19:17:49.380Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 6ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…rontend-react/src/hooks/use-vix-queries.ts:12:26)}
+2025-08-06 15:19:32.141 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.141 [LOG] 📡 [262nrk02m] API RESPONSE: {timestamp: 2025-08-06T19:17:49.381Z, status: 500, statusText: Internal Server Error, responseTime: 5ms, headers: Object}
+2025-08-06 15:19:32.141 [WARNING] ⚠️ [262nrk02m] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-bot-queries.ts:12:26)
+2025-08-06 15:19:32.142 [ERROR] ❌ [262nrk02m] API ERROR: {timestamp: 2025-08-06T19:17:49.382Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.142 [ERROR] 💥 [262nrk02m] API EXCEPTION: {timestamp: 2025-08-06T19:17:49.382Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 6ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…rontend-react/src/hooks/use-bot-queries.ts:12:26)}
+2025-08-06 15:19:32.143 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.143 [LOG] 📡 [0f4s4obb4] API RESPONSE: {timestamp: 2025-08-06T19:17:49.382Z, status: 500, statusText: Internal Server Error, responseTime: 6ms, headers: Object}
+2025-08-06 15:19:32.143 [WARNING] ⚠️ [0f4s4obb4] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-environment-queries.ts:7:24)
+2025-08-06 15:19:32.144 [ERROR] ❌ [0f4s4obb4] API ERROR: {timestamp: 2025-08-06T19:17:49.382Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.144 [ERROR] 💥 [0f4s4obb4] API EXCEPTION: {timestamp: 2025-08-06T19:17:49.382Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 6ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…-react/src/hooks/use-environment-queries.ts:7:24)}
+2025-08-06 15:19:32.144 [LOG] 🚀 [isotc0gnx] API REQUEST START: {timestamp: 2025-08-06T19:17:49.383Z, method: GET, url: /api/account/daily-pnl, endpoint: /api/account/daily-pnl, headers: undefined}
+2025-08-06 15:19:32.145 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.145 [LOG] 📡 [fnkl9l4ml] API RESPONSE: {timestamp: 2025-08-06T19:17:49.383Z, status: 500, statusText: Internal Server Error, responseTime: 6ms, headers: Object}
+2025-08-06 15:19:32.145 [WARNING] ⚠️ [fnkl9l4ml] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-market-data-queries.ts:8:24)
+2025-08-06 15:19:32.145 [ERROR] ❌ [fnkl9l4ml] API ERROR: {timestamp: 2025-08-06T19:17:49.383Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.146 [ERROR] 💥 [fnkl9l4ml] API EXCEPTION: {timestamp: 2025-08-06T19:17:49.383Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 6ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…-react/src/hooks/use-market-data-queries.ts:8:24)}
+2025-08-06 15:19:32.146 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.146 [LOG] 📡 [lh43h24me] API RESPONSE: {timestamp: 2025-08-06T19:17:49.384Z, status: 500, statusText: Internal Server Error, responseTime: 6ms, headers: Object}
+2025-08-06 15:19:32.146 [WARNING] ⚠️ [lh43h24me] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-account-queries.ts:21:24)
+2025-08-06 15:19:32.147 [ERROR] ❌ [lh43h24me] API ERROR: {timestamp: 2025-08-06T19:17:49.384Z, status: 500, statusText: Internal Server Error, errorMessage: HTTP 500: Internal Server Error, errorData: null}
+2025-08-06 15:19:32.147 [ERROR] 💥 [lh43h24me] API EXCEPTION: {timestamp: 2025-08-06T19:17:49.384Z, errorType: Error, errorMessage: HTTP 500: Internal Server Error, responseTime: 6ms, stack: Error: HTTP 500: Internal Server Error
+    at Tast…end-react/src/hooks/use-account-queries.ts:21:24)}
+2025-08-06 15:19:32.147 [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+2025-08-06 15:19:32.147 [LOG] 📡 [vi7oqb4x9] API RESPONSE: {timestamp: 2025-08-06T19:17:49.384Z, status: 500, statusText: Internal Server Error, responseTime: 6ms, headers: Object}
+2025-08-06 15:19:32.148 [WARNING] ⚠️ [vi7oqb4x9] Failed to parse error response as JSON: SyntaxError: Unexpected end of JSON input
+    at TastyBotApiClient.makeRequest (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/services/api-client.ts:51:38)
+    at async queryFn (http://localhost:8080/@fs/C:/PROJECTS/ttbot_3/frontend-react/src/hooks/use-performance-queries.ts:8:24)

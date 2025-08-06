@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 import os
+from pathlib import Path
 from typing import List, Dict, Any
 
 app = FastAPI()
@@ -17,24 +18,43 @@ HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Simple Log Viewer</title>
+    <title>Log Viewer with Folder Browser</title>
     <style>
         body {{ font-family: monospace; background: #f4f4f4; padding: 20px; }}
         h1, h2 {{ color: #333; }}
-        textarea {{ width: 100%; height: 300px; background: #222; color: #0f0; padding: 10px; border: none; }}
-        form {{ margin-bottom: 30px; }}
-        label {{ display: block; margin-top: 10px; }}
-        input[type=text], input[type=number] {{ width: 50%; padding: 5px; }}
+        textarea {{ width: 100%; height: 300px; background: #222; color: #0f0; padding: 10px; border: none; font-family: monospace; }}
+        form {{ margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }}
+        label {{ display: block; margin-top: 10px; font-weight: bold; }}
+        input[type=text], input[type=number] {{ width: 70%; padding: 8px; border: 1px solid #ddd; border-radius: 3px; }}
+        button {{ padding: 10px 20px; margin: 10px 5px 0 0; border: none; border-radius: 3px; cursor: pointer; }}
+        .scan-btn {{ background: #4CAF50; color: white; }}
+        .browse-btn {{ background: #2196F3; color: white; font-size: 12px; padding: 5px 10px; }}
+        .folder-input-group {{ display: flex; align-items: center; gap: 10px; margin-top: 5px; }}
+        .folder-browser {{ background: #f9f9f9; border: 1px solid #ddd; border-radius: 3px; padding: 10px; margin-top: 10px; max-height: 200px; overflow-y: auto; display: none; }}
+        .folder-item {{ cursor: pointer; padding: 5px; border-radius: 3px; margin: 2px 0; }}
+        .folder-item:hover {{ background: #e0e0e0; }}
+        .folder-item.selected {{ background: #2196F3; color: white; }}
+        .folder-up {{ color: #666; font-weight: bold; }}
+        .folder-dir {{ color: #2196F3; }}
+        .folder-path {{ background: #e0e0e0; padding: 5px; border-radius: 3px; margin-bottom: 10px; font-weight: bold; }}
     </style>
 </head>
 <body>
-    <h1>Log Viewer</h1>
-    <form method="post">
+    <h1>Log Viewer with Folder Browser</h1>
+    <form method="post" id="logForm">
         <label>Backend Log Folder:</label>
-        <input type="text" name="backend" value="{backend}" required>
+        <div class="folder-input-group">
+            <input type="text" name="backend" id="backend" value="{backend}" required>
+            <button type="button" class="browse-btn" onclick="toggleBrowser('backend')">Browse</button>
+        </div>
+        <div id="backend-browser" class="folder-browser"></div>
 
         <label>Frontend Log Folder:</label>
-        <input type="text" name="frontend" value="{frontend}" required>
+        <div class="folder-input-group">
+            <input type="text" name="frontend" id="frontend" value="{frontend}" required>
+            <button type="button" class="browse-btn" onclick="toggleBrowser('frontend')">Browse</button>
+        </div>
+        <div id="frontend-browser" class="folder-browser"></div>
 
         <label>Max Files to Show (per folder):</label>
         <input type="number" name="max_files" value="{max_files}" min="1" max="10" required>
@@ -42,7 +62,7 @@ HTML_TEMPLATE = """
         <label>Max Lines to Show (0 = unlimited):</label>
         <input type="number" name="max_lines" value="{max_lines}" min="0" max="10000" required>
 
-        <button type="submit">Scan Logs</button>
+        <button type="submit" class="scan-btn">Scan Logs</button>
     </form>
 
     <h2>Backend Logs</h2>
@@ -50,6 +70,87 @@ HTML_TEMPLATE = """
 
     <h2>Frontend Logs</h2>
     <textarea readonly>{frontend_logs}</textarea>
+
+    <script>
+        let currentBrowser = null;
+        let currentPath = {{}};
+
+        async function toggleBrowser(inputId) {{
+            const browser = document.getElementById(inputId + '-browser');
+            const input = document.getElementById(inputId);
+            
+            if (browser.style.display === 'block') {{
+                browser.style.display = 'none';
+                currentBrowser = null;
+            }} else {{
+                // Hide other browsers
+                document.querySelectorAll('.folder-browser').forEach(b => b.style.display = 'none');
+                
+                browser.style.display = 'block';
+                currentBrowser = inputId;
+                
+                // Initialize with current input value or current directory
+                const startPath = input.value || '.';
+                currentPath[inputId] = startPath;
+                await loadFolder(inputId, startPath);
+            }}
+        }}
+
+        async function loadFolder(browserId, path) {{
+            try {{
+                const response = await fetch('/api/browse?path=' + encodeURIComponent(path));
+                const data = await response.json();
+                
+                const browser = document.getElementById(browserId + '-browser');
+                browser.innerHTML = '';
+                
+                // Show current path
+                const pathDiv = document.createElement('div');
+                pathDiv.className = 'folder-path';
+                pathDiv.textContent = 'Path: ' + data.current_path;
+                browser.appendChild(pathDiv);
+                
+                // Add parent directory option (except for root)
+                if (data.parent_path) {{
+                    const parentItem = document.createElement('div');
+                    parentItem.className = 'folder-item folder-up';
+                    parentItem.textContent = '📁 .. (parent directory)';
+                    parentItem.onclick = () => loadFolder(browserId, data.parent_path);
+                    browser.appendChild(parentItem);
+                }}
+                
+                // Add directories
+                data.directories.forEach(dir => {{
+                    const item = document.createElement('div');
+                    item.className = 'folder-item folder-dir';
+                    item.textContent = '📁 ' + dir;
+                    item.onclick = () => {{
+                        const newPath = data.current_path + '/' + dir;
+                        loadFolder(browserId, newPath);
+                    }};
+                    browser.appendChild(item);
+                }});
+                
+                // Add "Select this folder" button
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.className = 'scan-btn';
+                selectBtn.textContent = 'Select This Folder';
+                selectBtn.style.marginTop = '10px';
+                selectBtn.onclick = () => {{
+                    document.getElementById(browserId).value = data.current_path;
+                    browser.style.display = 'none';
+                }};
+                browser.appendChild(selectBtn);
+                
+                currentPath[browserId] = data.current_path;
+            }} catch (error) {{
+                console.error('Error loading folder:', error);
+                const browser = document.getElementById(browserId + '-browser');
+                browser.innerHTML = '<div style="color: red;">Error loading folder: ' + error.message + '</div>';
+            }}
+        }}
+    </script>
 </body>
 </html>
 """
@@ -190,3 +291,49 @@ async def get_frontend_logs(max_files: int = 3, max_lines: int = 1000) -> Dict[s
             "max_lines": max_lines
         }
     }
+
+# Folder browsing endpoint
+@app.get("/api/browse")
+async def browse_folders(path: str = ".") -> Dict[str, Any]:
+    """Browse filesystem for folder selection"""
+    try:
+        # Normalize and resolve path
+        path = os.path.abspath(path)
+        
+        # Security check - prevent directory traversal beyond reasonable bounds
+        if not os.path.exists(path) or not os.path.isdir(path):
+            path = os.path.abspath(".")
+        
+        # Get directory contents
+        directories = []
+        try:
+            for item in sorted(os.listdir(path)):
+                item_path = os.path.join(path, item)
+                if os.path.isdir(item_path) and not item.startswith('.'):
+                    directories.append(item)
+        except PermissionError:
+            return {
+                "error": "Permission denied accessing this directory",
+                "current_path": path,
+                "parent_path": None,
+                "directories": []
+            }
+        
+        # Get parent directory
+        parent_path = None
+        if path != os.path.dirname(path):  # Not at filesystem root
+            parent_path = os.path.dirname(path)
+        
+        return {
+            "current_path": path.replace("\\", "/"),  # Normalize path separators for frontend
+            "parent_path": parent_path.replace("\\", "/") if parent_path else None,
+            "directories": directories
+        }
+        
+    except Exception as e:
+        return {
+            "error": f"Error browsing directory: {str(e)}",
+            "current_path": os.path.abspath(".").replace("\\", "/"),
+            "parent_path": None,
+            "directories": []
+        }
