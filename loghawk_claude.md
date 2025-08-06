@@ -1,9 +1,20 @@
 # Advanced Log Analyzer Integration Guide for Claude Code
 
 ## Connection Information
-- **HTTP**: `http://127.0.0.1:8765` (only available protocol)
+- **HTTP**: `http://127.0.0.1:8765` ✅ **RECOMMENDED - Works with all clients**
+- **HTTPS**: `https://127.0.0.1:8766` ⚠️ **Self-signed certificate - Limited compatibility**
 - **Stateless**: No settings persistence, all configuration via URL parameters
 - **Multi-Technology**: Supports React, Python, Java, Node.js, Infrastructure debugging
+
+### ⚠️ WebFetch Compatibility Issue
+**IMPORTANT**: Claude Code's WebFetch tool currently has SSL compatibility issues with both:
+- HTTP URLs (auto-upgraded to HTTPS causing protocol mismatch)
+- HTTPS URLs (rejects self-signed certificates)
+
+**Alternative Solutions:**
+1. **Use curl directly**: `curl http://127.0.0.1:8765/api/logs`
+2. **Browser access**: Open `http://127.0.0.1:8765` in web browser
+3. **Direct API testing**: Use Postman, Insomnia, or similar tools
 
 ## Core Endpoints
 
@@ -197,8 +208,10 @@ WebFetch: http://127.0.0.1:8765/api/logs?custom_keywords=error.*followed.*by.*cr
 ## Troubleshooting
 
 ### Connection Issues
-- **Connection refused**: Start server with `python run_logapi.py`
-- **Port busy**: Use `python kill_ports.py restart` or change port in `run_logapi.py`
+- **Connection refused**: Start server with `python run_loghawk.py`
+- **SSL/HTTPS errors with WebFetch**: Use curl or browser instead (see compatibility issue above)
+- **Port busy**: Use `python kill_ports.py restart` or change ports in `run_loghawk.py`
+- **HTTPS certificate warnings**: Expected with self-signed certificates, use `-k` flag with curl
 
 ### Data Issues  
 - **No logs**: Check if log directories `./logs` and `./frontend_logs` exist
@@ -212,14 +225,18 @@ WebFetch: http://127.0.0.1:8765/api/logs?custom_keywords=error.*followed.*by.*cr
 
 ## Server Setup
 ```bash
-# Start server
-python run_logapi.py
+# Start dual-protocol servers (HTTP + HTTPS)
+python run_loghawk.py
 
-# Kill and restart server  
+# Kill and restart servers  
 python kill_ports.py restart
 
 # Check server status
 python kill_ports.py status
+
+# Manual testing
+curl http://127.0.0.1:8765/api/logs          # HTTP (works with all clients)  
+curl -k https://127.0.0.1:8766/api/logs      # HTTPS (self-signed certificate)
 ```
 
 ## Features

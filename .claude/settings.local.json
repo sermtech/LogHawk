@@ -6,7 +6,8 @@
       "Bash(taskkill:*)",
       "Bash(timeout:*)",
       "Bash(python kill_ports.py kill:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(openssl req:*)"
     ],
     "deny": []
   }

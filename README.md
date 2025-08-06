@@ -20,11 +20,12 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-### 2. Start LogHawk
+### 2. Start LogHawk Dual-Protocol Server
 ```bash
 python run_loghawk.py
 ```
-LogHawk server runs on `http://127.0.0.1:8765`
+- **HTTP**: `http://127.0.0.1:8765` ✅ **RECOMMENDED - Works with all clients**
+- **HTTPS**: `https://127.0.0.1:8766` ⚠️ **Self-signed certificate - Limited compatibility**
 
 ### 3. Configure Log Folders
 - **Backend logs**: `./logs` (default)
@@ -105,10 +106,18 @@ Browser logs are automatically saved to `browser_logs/` and integrated with LogH
 
 LogHawk is optimized for AI-powered log analysis:
 
-```javascript
-// In Claude Code, use WebFetch tool:
-WebFetch: http://127.0.0.1:8765/api/logs?preset=full_stack_web&max_lines=2000
-Prompt: "Analyze these logs for critical errors and user experience issues"
+### ⚠️ WebFetch Compatibility Issue
+**IMPORTANT**: Claude Code's WebFetch tool has SSL compatibility issues:
+- **HTTP URLs**: Auto-upgraded to HTTPS, causing protocol mismatch
+- **HTTPS URLs**: Rejects self-signed certificates
+
+### Recommended Solutions:
+```bash
+# Use Bash tool with curl (WORKS PERFECTLY)
+curl "http://127.0.0.1:8765/api/logs?preset=full_stack_web&max_lines=2000"
+
+# Or use browser directly
+# Open: http://127.0.0.1:8765
 ```
 
 ## 🛠️ Port Management

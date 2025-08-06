@@ -244,7 +244,7 @@ HTML_TEMPLATE = """
     <div class="container">
         <h1>🦅 LogHawk</h1>
         <p style="text-align: center; color: #6c757d; margin-top: -20px; margin-bottom: 30px; font-size: 16px;">Advanced Multi-Technology Log Analysis Platform</p>
-        <form method="post" id="logForm">
+        <form method="post" action="/" id="logForm">
             <!-- Folder Selection -->
             <div class="folder-section">
                 <label>Backend Log Folder:</label>
@@ -548,7 +548,14 @@ HTML_TEMPLATE = """
                     item.className = 'folder-item folder-dir';
                     item.textContent = '📁 ' + dir;
                     item.onclick = () => {{
-                        const newPath = data.current_path + '/' + dir;
+                        // Proper path joining - handle both root paths and subdirectories
+                        let newPath;
+                        if (data.current_path.endsWith('/') || data.current_path === '') {{
+                            newPath = data.current_path + dir;
+                        }} else {{
+                            newPath = data.current_path + '/' + dir;
+                        }}
+                        console.log('Navigating to:', newPath);
                         loadFolder(browserId, newPath);
                     }};
                     browser.appendChild(item);
@@ -725,6 +732,9 @@ async def scan_logs(request: Request):
     backend = form.get("backend", backend_log_folder)
     frontend = form.get("frontend", frontend_log_folder)
     
+    # Form paths received from user
+    # backend and frontend variables now contain the user's custom paths
+    
     # Parse form parameters
     try:
         max_files = int(form.get("max_files", 3))
@@ -753,6 +763,8 @@ async def scan_logs(request: Request):
         frontend, max_files, max_lines, selected_categories_list, custom_keywords_list, preset, use_regex
     )
 
+    # Send user's custom paths back to the form template
+    
     html = HTML_TEMPLATE.format(
         backend=backend,
         frontend=frontend,
