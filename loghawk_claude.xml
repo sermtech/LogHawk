@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<loghawk-integration>
+  <description>
+    <purpose>LogHawk is an intelligent log analysis platform that filters and analyzes logs from multiple technologies (React, Python, Java, Node.js, infrastructure). It reads log files from configured directories and provides smart filtering by error types, user interactions, technology-specific patterns, and custom keywords.</purpose>
+    <use-cases>Debug applications, monitor systems, analyze user behavior, and identify issues across full-stack applications.</use-cases>
+    <key-capabilities>Multi-technology filtering, regex pattern matching, preset configurations, persistent path management, browser log capture integration.</key-capabilities>
+  </description>
+
+  <connection>
+    <http-endpoint recommended="true">http://127.0.0.1:8765</http-endpoint>
+    <https-endpoint warning="WebFetch rejects self-signed certs">https://127.0.0.1:8766</https-endpoint>
+    <recommended-method>Always use curl due to WebFetch SSL compatibility issues</recommended-method>
+    <example>curl "http://127.0.0.1:8765/api/logs"</example>
+  </connection>
+
+  <essential-workflow>
+    <step number="1" priority="critical">
+      <description>Check current paths FIRST (paths may be user-configured)</description>
+      <command>curl "http://127.0.0.1:8765/api/paths"</command>
+    </step>
+    <step number="2" priority="default">
+      <description>Use current paths by default (only change if user specifies different directories)</description>
+      <command>curl "http://127.0.0.1:8765/api/logs?preset=full_stack_web"</command>
+    </step>
+    <step number="3" priority="conditional">
+      <description>Update paths only when user requests different directories</description>
+      <command>curl -X POST "http://127.0.0.1:8765/api/paths" -d "backend=./user_specified_path"</command>
+    </step>
+  </essential-workflow>
+
+  <endpoints>
+    <path-management>
+      <endpoint method="GET" path="/api/paths" description="Check current backend/frontend paths"/>
+      <endpoint method="POST" path="/api/paths" description="Update paths (JSON or form data)"/>
+    </path-management>
+    <log-analysis description="Uses configured paths">
+      <endpoint method="GET" path="/api/logs" description="Both backend &amp; frontend logs"/>
+      <endpoint method="GET" path="/api/logs/backend" description="Backend only"/>
+      <endpoint method="GET" path="/api/logs/frontend" description="Frontend only"/>
+      <endpoint method="GET" path="/api/browse" description="Browse directories" example="?path=./logs"/>
+    </log-analysis>
+  </endpoints>
+
+  <parameters>
+    <categories>core_levels, user_interactions, frontend_react, backend_python, backend_java, backend_nodejs, backend_other, infrastructure</categories>
+    <presets>debug_user_clicks, react_debugging, api_testing, full_stack_web, infrastructure_monitoring</presets>
+    <custom-keywords format="comma-separated">error,timeout,failed</custom-keywords>
+    <use-regex>true for pattern matching</use-regex>
+    <max-files default="3">increase for broader search</max-files>
+    <max-lines default="1000">0 for unlimited</max-lines>
+  </parameters>
+
+  <examples>
+    <technology-debugging>
+      <react-frontend>curl "http://127.0.0.1:8765/api/logs?categories=frontend_react,user_interactions&amp;max_lines=2000"</react-frontend>
+      <python-backend>curl "http://127.0.0.1:8765/api/logs/backend?categories=backend_python,core_levels"</python-backend>
+    </technology-debugging>
+    
+    <preset-usage>
+      <react-debugging>curl "http://127.0.0.1:8765/api/logs?preset=react_debugging"</react-debugging>
+      <full-stack-unlimited>curl "http://127.0.0.1:8765/api/logs?preset=full_stack_web&amp;max_lines=0"</full-stack-unlimited>
+    </preset-usage>
+    
+    <pattern-matching>
+      <regex-example>curl "http://127.0.0.1:8765/api/logs?custom_keywords=error.*timeout,failed.*connection&amp;use_regex=true"</regex-example>
+    </pattern-matching>
+    
+    <multi-environment>
+      <switch-to-prod>curl -X POST "http://127.0.0.1:8765/api/paths" -d "backend=./prod_logs"</switch-to-prod>
+      <analyze-prod>curl "http://127.0.0.1:8765/api/logs?preset=infrastructure_monitoring"</analyze-prod>
+      <switch-to-dev>curl -X POST "http://127.0.0.1:8765/api/paths" -d "backend=./dev_logs"</switch-to-dev>
+    </multi-environment>
+  </examples>
+
+  <response-format>
+    <structure>
+      <backend-logs>filtered log content with statistics</backend-logs>
+      <frontend-logs>filtered log content with statistics</frontend-logs>
+      <folders>
+        <backend>./current_path</backend>
+        <frontend>./current_path</frontend>
+      </folders>
+      <filters>
+        <categories>array of selected categories</categories>
+        <preset>preset name if used</preset>
+        <use-regex>boolean</use-regex>
+      </filters>
+      <limits>
+        <max-files>number</max-files>
+        <max-lines>number</max-lines>
+      </limits>
+    </structure>
+  </response-format>
+
+  <filter-categories>
+    <core-levels>FATAL, ERROR, CRITICAL, WARN, WARNING, INFO, DEBUG, TRACE</core-levels>
+    <user-interactions>click, button, form, submit, navigation, router, validation, addEventListener</user-interactions>
+    <frontend-react>useEffect, useState, Hook, render, TypeError, Promise, async, CORS, 404, 500, timeout</frontend-react>
+    <backend-python>Traceback, Exception, ImportError, AttributeError, django, flask, fastapi</backend-python>
+    <backend-nodejs>ECONNREFUSED, ENOTFOUND, UnhandledPromiseRejection, express, mongodb</backend-nodejs>
+    <infrastructure>container, pod, crash, OOMKilled, slow query, deadlock, memory usage</infrastructure>
+  </filter-categories>
+
+  <troubleshooting>
+    <connection-issues>
+      <problem>Connection refused</problem>
+      <solution>Start server with `python run_loghawk.py`</solution>
+    </connection-issues>
+    <no-logs>
+      <problem>No logs found</problem>
+      <solution>Check paths with `curl "http://127.0.0.1:8765/api/paths"`</solution>
+    </no-logs>
+    <wrong-paths>
+      <problem>Wrong paths configured</problem>
+      <solution>Update with `curl -X POST "http://127.0.0.1:8765/api/paths" -d "backend=./correct_path"`</solution>
+    </wrong-paths>
+    <no-matches>
+      <problem>No matches found</problem>
+      <solution>Try `preset=full_stack_web` or broader categories like `core_levels`</solution>
+    </no-matches>
+  </troubleshooting>
+
+  <key-behaviors>
+    <path-persistence>Paths persist across API calls until changed or server restart</path-persistence>
+    <default-paths>./logs for both backend/frontend if not configured</default-paths>
+    <file-types>Supports .log, .txt, .json files</file-types>
+    <sorting>Most recent files first, up to max_files limit</sorting>
+  </key-behaviors>
+</loghawk-integration>
