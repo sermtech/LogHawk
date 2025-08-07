@@ -62,7 +62,11 @@
     </preset-usage>
     
     <pattern-matching>
-      <regex-example>curl "http://127.0.0.1:8765/api/logs?custom_keywords=error.*timeout,failed.*connection&amp;use_regex=true"</regex-example>
+      <basic-regex>curl "http://127.0.0.1:8765/api/logs?custom_keywords=error.*timeout,failed.*connection&amp;use_regex=true"</basic-regex>
+      <complex-patterns>curl "http://127.0.0.1:8765/api/logs?custom_keywords=TypeError.*useState,Exception.*line\s+\d+&amp;use_regex=true"</complex-patterns>
+      <multi-technology>curl "http://127.0.0.1:8765/api/logs?categories=frontend_react,backend_python&amp;custom_keywords=Hook.*error|Traceback.*line&amp;use_regex=true"</multi-technology>
+      <infrastructure-thresholds>curl "http://127.0.0.1:8765/api/logs?custom_keywords=memory.*([89]\d|100)%,cpu.*([89]\d|100)%&amp;use_regex=true"</infrastructure-thresholds>
+      <user-interaction-analysis>curl "http://127.0.0.1:8765/api/logs?custom_keywords=click.*button.*\w+Form,submit.*validation.*failed&amp;use_regex=true"</user-interaction-analysis>
     </pattern-matching>
     
     <multi-environment>
@@ -92,13 +96,53 @@
     </structure>
   </response-format>
 
-  <filter-categories>
-    <core-levels>FATAL, ERROR, CRITICAL, WARN, WARNING, INFO, DEBUG, TRACE</core-levels>
-    <user-interactions>click, button, form, submit, navigation, router, validation, addEventListener</user-interactions>
-    <frontend-react>useEffect, useState, Hook, render, TypeError, Promise, async, CORS, 404, 500, timeout</frontend-react>
-    <backend-python>Traceback, Exception, ImportError, AttributeError, django, flask, fastapi</backend-python>
-    <backend-nodejs>ECONNREFUSED, ENOTFOUND, UnhandledPromiseRejection, express, mongodb</backend-nodejs>
-    <infrastructure>container, pod, crash, OOMKilled, slow query, deadlock, memory usage</infrastructure>
+  <filter-categories total="197+ keywords across 8 categories">
+    <core-levels count="11">
+      <keywords>FATAL, ERROR, CRITICAL, WARN, WARNING, INFO, DEBUG, TRACE, EMERGENCY, ALERT, NOTICE</keywords>
+    </core-levels>
+    
+    <user-interactions count="74">
+      <click-events>click, mousedown, mouseup, dblclick, contextmenu, button, submit, form, input, change, focus, blur, keydown, keyup, keypress, scroll, resize, load, unload</click-events>
+      <navigation>popstate, hashchange, beforeunload, pagehide, pageshow, navigation, router, route, navigate, redirect, history.push, location.href, window.location</navigation>
+      <form-interactions>form submission, validation, input change, field focus, required field, invalid, valid, pattern mismatch, autocomplete, dropdown, select, checkbox, radio</form-interactions>
+      <dom-events>addEventListener, removeEventListener, dispatchEvent, monitorEvents, getEventListeners, mutation observer, intersection observer, resize observer</dom-events>
+      <ux-tracking>breadcrumb, user journey, session, page view, rage click, dead click, bounce, engagement, performance, loading, interactive, complete</ux-tracking>
+    </user-interactions>
+    
+    <frontend-react count="40">
+      <react-specific>componentDidCatch, Error Boundary, useEffect, useState, useCallback, useMemo, Hook, render, componentDidMount, componentWillUnmount, setState, props, state</react-specific>
+      <javascript>TypeError, ReferenceError, SyntaxError, Promise, async, await, catch, throw, undefined, null, NaN, Infinity</javascript>
+      <browser-network>NetworkError, CORS, 404, 500, timeout, fetch failed, XMLHttpRequest, AbortError</browser-network>
+      <testing>userEvent, fireEvent, screen, getByRole, waitFor, jest, cypress, playwright</testing>
+    </frontend-react>
+    
+    <backend-python count="16">
+      <exceptions>Traceback, Exception, ImportError, AttributeError, KeyError, ValueError, TypeError, IndexError, NameError, FileNotFoundError, PermissionError, ConnectionError, TimeoutError</exceptions>
+      <frameworks>django, flask, fastapi, sqlalchemy, pandas, numpy</frameworks>
+    </backend-python>
+    
+    <backend-java count="8">
+      <exceptions>NullPointerException, SQLException, RuntimeException, ClassNotFoundException, IOException</exceptions>
+      <spring-framework>Bean, Autowired, Component, Service, Repository, Controller, SpringBoot, Hibernate</spring-framework>
+    </backend-java>
+    
+    <backend-nodejs count="10">
+      <nodejs-errors>ECONNREFUSED, ENOTFOUND, EADDRINUSE, EACCES, UnhandledPromiseRejection, process.exit</nodejs-errors>
+      <frameworks>express, koa, nest, mongodb, mysql, redis, npm, yarn</frameworks>
+    </backend-nodejs>
+    
+    <backend-other count="11">
+      <csharp-dotnet>ArgumentException, InvalidOperationException, HttpRequestException, NullReferenceException</csharp-dotnet>
+      <php-laravel>ParseError, FatalError, Notice, Artisan, Eloquent, Blade</php-laravel>
+      <go>panic, defer, goroutine, channel closed, nil pointer</go>
+    </backend-other>
+    
+    <infrastructure count="27">
+      <database>slow query, connection timeout, deadlock, constraint violation, duplicate key, index, transaction, rollback, commit</database>
+      <docker-kubernetes>container, image, volume, network, exit code, pod, service, deployment, crash, OOMKilled, ImagePullBackOff, CrashLoopBackOff</docker-kubernetes>
+      <redis-cache>MISCONF, connection refused, memory usage, cache miss, cache hit</redis-cache>
+      <general>load balancer, proxy, ssl, certificate, dns, firewall</general>
+    </infrastructure>
   </filter-categories>
 
   <troubleshooting>
@@ -120,10 +164,40 @@
     </no-matches>
   </troubleshooting>
 
+  <performance-optimization>
+    <fast-filtering performance="optimal">
+      <strategy>Use presets for optimal performance</strategy>
+      <example>preset=react_debugging</example>
+      <category-limit>1-2 relevant categories</category-limit>
+      <keyword-strategy>Specific keywords over broad patterns</keyword-strategy>
+    </fast-filtering>
+    
+    <medium-performance performance="balanced">
+      <regex-complexity>Simple patterns like error.*timeout</regex-complexity>
+      <category-usage>2-3 categories maximum</category-usage>
+      <file-limits>Moderate limits like max_files=5</file-limits>
+    </medium-performance>
+    
+    <slower-operations performance="comprehensive">
+      <complex-regex>Lookaheads and complex patterns</complex-regex>
+      <all-categories>Using all 8 technology categories</all-categories>
+      <high-limits>max_files=20, max_lines=0 for complete analysis</high-limits>
+    </slower-operations>
+    
+    <optimization-tips>
+      <file-management>Default max_files=3 processes most recent files first</file-management>
+      <line-limits>Use max_lines=1000 for quick overviews, max_lines=0 for complete analysis</line-limits>
+      <technology-efficiency>Use presets instead of manual category combinations</technology-efficiency>
+      <regex-performance>Simple patterns faster than complex ones</regex-performance>
+      <fallback-behavior>Invalid regex automatically falls back to string matching</fallback-behavior>
+    </optimization-tips>
+  </performance-optimization>
+
   <key-behaviors>
     <path-persistence>Paths persist across API calls until changed or server restart</path-persistence>
     <default-paths>./logs for both backend/frontend if not configured</default-paths>
     <file-types>Supports .log, .txt, .json files</file-types>
     <sorting>Most recent files first, up to max_files limit</sorting>
+    <regex-default>Regex option now selected by default in web interface</regex-default>
   </key-behaviors>
 </loghawk-integration>

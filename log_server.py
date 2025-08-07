@@ -391,7 +391,7 @@ HTML_TEMPLATE = """
                 <label>🎯 Custom Keywords (comma-separated):</label>
                 <textarea name="custom_keywords" id="custom_keywords" placeholder="Enter custom keywords or patterns, separated by commas..."></textarea>
                 <div class="regex-option">
-                    <input type="checkbox" name="use_regex" id="use_regex" value="1">
+                    <input type="checkbox" name="use_regex" id="use_regex" value="1" checked>
                     <label for="use_regex">Enable Regex Pattern Matching</label>
                 </div>
             </div>
@@ -513,7 +513,7 @@ HTML_TEMPLATE = """
             document.querySelectorAll('input[type=checkbox][name=filter_keywords]').forEach(cb => cb.checked = false);
             document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById('custom_keywords').value = '';
-            document.getElementById('use_regex').checked = false;
+            document.getElementById('use_regex').checked = true;
             document.getElementById('preset').value = '';
             currentPreset = '';
             updateSelectedCategories();
