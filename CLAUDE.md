@@ -31,14 +31,18 @@ LogHawk is the first log analysis platform designed specifically for AI-powered 
 ```
 FastAPI + Uvicorn     → High-performance async web framework
 Playwright           → Browser automation and log capture  
-Modern JavaScript    → Interactive web interface
-Responsive CSS       → Professional cross-platform UI
+Modern JavaScript    → Theme management and interactive filtering
+CSS Custom Properties → Advanced theming system with dark/light modes
+Responsive Design     → Mobile-first professional interface
 RESTful APIs         → Full programmatic access
 ```
 
 ### Production-Ready Features
+- **Modern Dark/Light UI**: GitHub-inspired themes with smooth transitions and localStorage persistence
+- **Advanced Filter UX**: Real-time active filter badges with individual removal capabilities
+- **Professional Design**: Card-based layout with subtle shadows, hover effects, and modern typography
 - **Persistent Configuration**: Path management survives API calls and sessions
-- **Folder Browser**: Visual directory selection with security controls
+- **Folder Browser**: Visual directory selection with security controls  
 - **SSL/HTTPS Support**: Self-signed certificates for secure communication
 - **Cross-Platform**: Windows/Linux/macOS compatibility
 - **Performance Optimized**: File sorting, line limiting, memory management
@@ -60,12 +64,36 @@ Pre-configured filter combinations for common debugging scenarios:
 - **Smart Defaults**: Automatic fallback to core log levels
 - **File Management**: Recent file prioritization, configurable limits
 
-### Interactive Web Interface
-- **Professional Design**: Modern accordion-style filter management
-- **Responsive Layout**: Mobile and desktop optimized
-- **Real-Time Preview**: Live filtering and analysis
-- **Visual Controls**: Intuitive checkboxes, presets, and settings
-- **Folder Browser**: Point-and-click directory navigation
+### Modern Web Interface
+- **Dark/Light Theme System**: GitHub-inspired dark mode with smooth light theme alternative
+- **Interactive Filter Management**: Real-time active filter badges with individual removal
+- **Professional Card Layout**: Modern design with subtle shadows and hover animations
+- **Enhanced Header**: Branded interface with theme toggle and status indicators
+- **Smart Visual Hierarchy**: Color-coded log levels and improved typography
+- **Responsive Design**: Mobile-first approach with breakpoint optimizations
+- **Accessibility First**: ARIA labels, focus indicators, and keyboard navigation
+- **Performance Optimized**: Smooth animations with reduced-motion support
+
+## 🎨 UI/UX Excellence
+
+### Developer-Centric Design
+LogHawk prioritizes developer experience with a **dark mode-first** approach:
+- **GitHub-Inspired Theme**: Professional dark interface reducing eye strain during extended sessions
+- **Theme Persistence**: localStorage-based theme preference with system detection
+- **Smooth Transitions**: 0.3s animations between theme changes and UI states
+- **Modern Button System**: Primary/secondary/accent buttons with micro-interactions
+
+### Advanced Filter Experience
+- **Active Filter Badges**: Visual representation of all applied filters with one-click removal
+- **Category Indicators**: Real-time count of selected keywords per technology category
+- **Preset Highlighting**: Clear visual feedback for active quick preset configurations
+- **Smart State Management**: Event-driven updates maintaining filter consistency
+
+### Enhanced Log Visualization
+- **Syntax Highlighting Foundation**: Color-coded log levels (ERROR, WARN, INFO, DEBUG)
+- **Professional Log Display**: Enhanced containers with headers and level indicators
+- **Improved Readability**: Better monospace font stack and optimized line height
+- **Visual Hierarchy**: Clear separation between backend and frontend log sections
 
 ## 🛠️ Development Philosophy
 

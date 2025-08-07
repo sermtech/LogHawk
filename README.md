@@ -4,11 +4,13 @@ LogHawk is a powerful multi-technology log analysis platform designed for modern
 
 ## ✨ Features
 
+- **🌙 Dark/Light Theme System** - GitHub-inspired dark mode with smooth light theme alternative
+- **🏷️ Interactive Filter Management** - Real-time active filter badges with individual removal
 - **🔍 Multi-Technology Filtering** - Support for React, Python, Java, Node.js, Infrastructure, and more
 - **👆 User Interaction Tracking** - Specialized filters for clicks, navigation, and form events  
 - **🚀 Quick Presets** - Instant configuration for common debugging scenarios
 - **🎯 Custom Keywords** - Regex support for advanced pattern matching
-- **🌐 Modern Web Interface** - Professional accordion-style filter management
+- **🎨 Professional UI/UX** - Modern card-based layout with developer-centric design
 - **📡 REST API** - Full programmatic access for AI tools and automation
 - **🦆 Browser Log Capture** - Interactive Playwright integration for frontend debugging
 
@@ -34,14 +36,16 @@ python run_loghawk.py
 
 ## 🔧 Usage
 
-### Web Interface
+### Modern Web Interface
 Open `http://127.0.0.1:8765` in your browser for the full-featured LogHawk interface:
 
-- **Quick Presets**: Debug User Clicks, React Debugging, API Testing, Full Stack Web, Infrastructure
-- **Filter Categories**: 8 comprehensive technology-specific filter groups
-- **Custom Keywords**: Add your own patterns with regex support
-- **Folder Browser**: Visual directory selection
-- **Real-time Analysis**: Live filtering and preview
+- **🌙 Theme Toggle**: Switch between dark and light modes with persistence
+- **🏷️ Active Filter Badges**: Visual display of applied filters with one-click removal
+- **🚀 Quick Presets**: Debug User Clicks, React Debugging, API Testing, Full Stack Web, Infrastructure
+- **📂 Filter Categories**: 8 comprehensive technology-specific filter groups with modern accordion design
+- **🎯 Custom Keywords**: Add your own patterns with regex support (enabled by default)
+- **📁 Folder Browser**: Visual directory selection with enhanced UI
+- **⚡ Real-time Analysis**: Live filtering with professional log display and syntax highlighting
 
 ### API Endpoints
 
@@ -68,6 +72,29 @@ curl "http://127.0.0.1:8765/api/logs/backend?categories=backend_python"
 # Frontend logs only  
 curl "http://127.0.0.1:8765/api/logs/frontend?categories=frontend_react"
 ```
+
+## 🎨 UI/UX Excellence
+
+LogHawk features a **modern, developer-centric interface** designed for extended use:
+
+### 🌙 **Dark Mode First**
+- **GitHub-Inspired Theme**: Professional dark interface reducing eye strain
+- **Light Theme Alternative**: Clean, accessible light mode for different preferences  
+- **Theme Persistence**: Your preference saved in browser localStorage
+- **System Integration**: Respects `prefers-color-scheme` media queries
+
+### 🏷️ **Smart Filter Management**
+- **Active Filter Badges**: See all applied filters at a glance with individual removal
+- **Real-time Updates**: Filter changes reflected immediately across the interface
+- **Category Indicators**: Count of selected keywords per technology group
+- **Preset Highlighting**: Clear visual feedback for active configurations
+
+### 🎯 **Enhanced User Experience** 
+- **Card-Based Layout**: Modern design with subtle shadows and hover effects
+- **Professional Typography**: Improved font stacks and visual hierarchy
+- **Color-Coded Elements**: Log levels and interface elements use semantic colors
+- **Responsive Design**: Optimized for both desktop and mobile use
+- **Accessibility First**: Full keyboard navigation and screen reader support
 
 ## 🎯 Filter Categories
 
@@ -158,12 +185,13 @@ LogHawk automatically detects and filters important log levels:
 
 ## 🏗️ Architecture
 
-LogHawk is built with:
+LogHawk is built with modern web technologies:
 - **FastAPI** - High-performance async web framework
-- **Uvicorn** - ASGI server for production deployment
+- **Uvicorn** - ASGI server for production deployment  
 - **Playwright** - Browser automation and log capture
-- **Modern JavaScript** - Interactive web interface
-- **Responsive CSS** - Professional cross-platform UI
+- **Advanced CSS** - Custom properties system enabling smooth dark/light themes
+- **Modern JavaScript** - Event-driven theme management and interactive filtering
+- **Responsive Design** - Mobile-first approach with professional UI components
 
 ## 📄 License
 
