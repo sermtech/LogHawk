@@ -1121,12 +1121,12 @@ HTML_TEMPLATE = """
             <!-- Settings -->
             <div class="settings-row">
                 <div class="settings-item">
-                    <label>Max Files per Folder:</label>
-                    <input type="number" name="max_files" value="{max_files}" min="1" max="20">
+                    <label>Max Files per Folder (0 = unlimited):</label>
+                    <input type="number" name="max_files" value="{max_files}" min="0" max="10000" placeholder="0 = unlimited">
                 </div>
                 <div class="settings-item">
                     <label>Max Lines (0 = unlimited):</label>
-                    <input type="number" name="max_lines" value="{max_lines}" min="0" max="50000">
+                    <input type="number" name="max_lines" value="{max_lines}" min="0" max="50000" placeholder="0 = unlimited">
                 </div>
                 <div class="settings-item">
                     <label>&nbsp;</label>
@@ -1569,8 +1569,8 @@ def matches_filter(line: str, keywords: Set[str], use_regex: bool = False) -> bo
 
 def filter_logs_from_folder(
     folder_path: str, 
-    max_files: int = 3, 
-    max_lines: int = 500,
+    max_files: int = 0, 
+    max_lines: int = 0,
     selected_categories: List[str] = None,
     custom_keywords: List[str] = None,
     preset: Optional[str] = None,
@@ -1600,7 +1600,11 @@ def filter_logs_from_folder(
         files,
         key=lambda f: os.path.getmtime(os.path.join(folder_path, f)),
         reverse=True
-    )[:max_files]
+    )
+    
+    # Apply file limit only if max_files > 0 (0 = unlimited)
+    if max_files > 0:
+        files = files[:max_files]
 
     for filename in files:
         if not unlimited and line_count >= max_lines:
@@ -1612,14 +1616,39 @@ def filter_logs_from_folder(
             line_count += 1
             
             with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
-                for line in f:
-                    if not unlimited and line_count >= max_lines:
-                        break
+                if unlimited:
+                    # For unlimited lines, use original logic (collect and reverse)
+                    file_lines = []
+                    for line in f:
+                        if matches_filter(line, filter_keywords, use_regex):
+                            file_lines.append(line.rstrip())
                     
-                    if matches_filter(line, filter_keywords, use_regex):
-                        log_entries.append(line.rstrip())
+                    # Reverse lines so newest entries appear first, then append to log_entries
+                    for line in reversed(file_lines):
+                        log_entries.append(line)
                         line_count += 1
                         match_count += 1
+                else:
+                    # For limited lines, collect ALL matching lines first, then take the newest ones
+                    all_matching_lines = []
+                    for line in f:
+                        if matches_filter(line, filter_keywords, use_regex):
+                            all_matching_lines.append(line.rstrip())
+                    
+                    # Calculate how many lines we can still add before hitting max_lines
+                    remaining_capacity = max_lines - line_count
+                    if remaining_capacity > 0:
+                        # Take the LAST N matching lines (newest ones) and reverse for display
+                        lines_to_take = min(len(all_matching_lines), remaining_capacity)
+                        newest_lines = all_matching_lines[-lines_to_take:] if lines_to_take > 0 else []
+                        
+                        # Reverse lines so newest entries appear first, then append to log_entries
+                        for line in reversed(newest_lines):
+                            log_entries.append(line)
+                            line_count += 1
+                            match_count += 1
+                            if line_count >= max_lines:
+                                break
                         
         except Exception as e:
             log_entries.append(f"[{filename}] Error reading file: {e}")
@@ -1629,6 +1658,12 @@ def filter_logs_from_folder(
     summary_lines = []
     if not unlimited and line_count >= max_lines:
         summary_lines.append(f"[Limited to {max_lines} lines. Use max_lines=0 for unlimited.]")
+    
+    # File processing summary
+    if max_files > 0:
+        summary_lines.append(f"[Processed {len(files)} of max {max_files} files]")
+    else:
+        summary_lines.append(f"[Processed all {len(files)} files found]")
     
     summary_lines.append(f"[Matched {match_count} entries using {len(filter_keywords)} filter keywords]")
     
@@ -1644,14 +1679,14 @@ def filter_logs_from_folder(
 @app.get("/", response_class=HTMLResponse)
 async def index():
     import json
-    backend_logs = filter_logs_from_folder(config.backend_folder, max_lines=500)
-    frontend_logs = filter_logs_from_folder(config.frontend_folder, max_lines=500)
+    backend_logs = filter_logs_from_folder(config.backend_folder, max_lines=0)
+    frontend_logs = filter_logs_from_folder(config.frontend_folder, max_lines=0)
     
     html = HTML_TEMPLATE.format(
         backend=config.backend_folder,
         frontend=config.frontend_folder,
-        max_files=3,
-        max_lines=500,
+        max_files=0,
+        max_lines=0,
         backend_logs=backend_logs,
         frontend_logs=frontend_logs,
         filter_categories_json=json.dumps(FILTER_CATEGORIES),
@@ -1673,13 +1708,13 @@ async def scan_logs(request: Request):
     
     # Parse form parameters
     try:
-        max_files = int(form.get("max_files", 3))
+        max_files = int(form.get("max_files", 0))
     except ValueError:
-        max_files = 3
+        max_files = 0
     try:
-        max_lines = int(form.get("max_lines", 500))
+        max_lines = int(form.get("max_lines", 0))
     except ValueError:
-        max_lines = 500
+        max_lines = 0
     
     # Parse filter parameters
     preset = form.get("preset", "")
@@ -1716,8 +1751,8 @@ async def scan_logs(request: Request):
 # LogHawk API Endpoints for Claude Code Integration
 @app.get("/api/logs")
 async def get_all_logs(
-    max_files: int = 3, 
-    max_lines: int = 1000,
+    max_files: int = 0, 
+    max_lines: int = 0,
     categories: Optional[str] = None,
     custom_keywords: Optional[str] = None,
     preset: Optional[str] = None,
@@ -1757,8 +1792,8 @@ async def get_all_logs(
 
 @app.get("/api/logs/backend")
 async def get_backend_logs(
-    max_files: int = 3, 
-    max_lines: int = 1000,
+    max_files: int = 0, 
+    max_lines: int = 0,
     categories: Optional[str] = None,
     custom_keywords: Optional[str] = None,
     preset: Optional[str] = None,
@@ -1788,8 +1823,8 @@ async def get_backend_logs(
 
 @app.get("/api/logs/frontend") 
 async def get_frontend_logs(
-    max_files: int = 3, 
-    max_lines: int = 1000,
+    max_files: int = 0, 
+    max_lines: int = 0,
     categories: Optional[str] = None,
     custom_keywords: Optional[str] = None,
     preset: Optional[str] = None,
