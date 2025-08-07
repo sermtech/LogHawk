@@ -12,7 +12,7 @@ def run_http_server():
     """Run HTTP server on port 8765"""
     print("[HTTP] Starting LogHawk HTTP server on http://127.0.0.1:8765")
     uvicorn.run(
-        "Log_server:app",
+        "log_server:app",
         host="127.0.0.1",
         port=8765,
         log_level="info",
@@ -36,7 +36,7 @@ def run_https_server():
     print("[HTTPS] Using self-signed certificates (some clients may reject)")
     
     uvicorn.run(
-        "Log_server:app",
+        "log_server:app",
         host="127.0.0.1",
         port=8766,
         log_level="info",
