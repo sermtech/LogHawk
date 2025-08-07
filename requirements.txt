@@ -1,17 +1,18 @@
-# LogHawk - Advanced Log Analysis Platform
-# Core dependencies for LogHawk log analysis platform and browser automation
+# LogHawk - AI-First Log Analysis Platform
+# Cross-platform dependencies (Windows/macOS/Linux)
+# Tested on Python 3.8+ 
 
-# Web framework and server
-fastapi==0.116.0
-uvicorn==0.35.0
+# Web framework and ASGI server
+fastapi==0.116.0     # High-performance async web framework
+uvicorn==0.35.0      # Production ASGI server with SSL support
 
-# Browser automation for log capture
-playwright==1.40.0
+# Browser automation for real-time log capture  
+playwright==1.40.0   # CRITICAL: Run 'playwright install chromium' after pip install
 
-# Standard library dependencies (no version pinning needed)
-# - os (built-in)
-# - pathlib (built-in) 
-# - datetime (built-in)
-# - json (built-in)
-# - asyncio (built-in)
-# - typing (built-in)
+# Installation Instructions:
+# 1. pip install -r requirements.txt
+# 2. playwright install chromium  # Required for browser log capture
+# 3. python run_loghawk.py        # Start LogHawk servers
+
+# Built-in Python modules used (no installation needed):
+# - os, pathlib, datetime, json, asyncio, typing, ssl, signal

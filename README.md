@@ -1,42 +1,123 @@
-# 🦅 LogHawk - Advanced Log Analysis Platform
+# 🦅 LogHawk - AI-First Log Analysis Platform
 
-LogHawk is a powerful multi-technology log analysis platform designed for modern development stacks. Built for seamless integration with Claude Code and other AI tools, LogHawk provides intelligent filtering, real-time analysis, and comprehensive debugging capabilities across multiple programming languages and frameworks.
+**The first log analysis platform built specifically for AI-powered development workflows.**
 
-## ✨ Features
+LogHawk eliminates the painful cycle of manual log hunting that breaks AI-assisted development flow. Instead of copy/pasting logs for 5+ minutes per AI interaction, your AI agent can directly fetch structured, filtered logs in one API call.
 
-- **🌙 Dark/Light Theme System** - GitHub-inspired dark mode with smooth light theme alternative
-- **🏷️ Interactive Filter Management** - Real-time active filter badges with individual removal
-- **🔍 Multi-Technology Filtering** - Support for React, Python, Java, Node.js, Infrastructure, and more
-- **👆 User Interaction Tracking** - Specialized filters for clicks, navigation, and form events  
-- **🚀 Quick Presets** - Instant configuration for common debugging scenarios
-- **🎯 Custom Keywords** - Regex support for advanced pattern matching
-- **🎨 Professional UI/UX** - Modern card-based layout with developer-centric design
-- **📡 REST API** - Full programmatic access for AI tools and automation
-- **🦆 Browser Log Capture** - Interactive Playwright integration for frontend debugging
+## 🎯 The Problem LogHawk Solves
 
-## 🚀 Quick Start
+**Every AI developer knows this workflow:**
+- **AI Agent**: "Check your logs for errors"  
+- **You**: *grep, copy/paste, screenshot console, repeat...*
+- **AI Agent**: "I need backend logs too"  
+- **You**: *More terminal work, more copy/paste...*
 
-### 1. Install Dependencies
+**This cycle kills productivity.** LogHawk makes AI agents truly autonomous by providing direct API access to intelligently filtered logs.
+
+## 🚀 Quick Start (3 Steps)
+
+### Step 1: Install LogHawk
 ```bash
+git clone https://github.com/yourusername/LogHawk
+cd LogHawk
 pip install -r requirements.txt
-playwright install chromium
+playwright install chromium  # CRITICAL - Browser automation
 ```
 
-### 2. Start LogHawk Dual-Protocol Server
+### Step 2: Start LogHawk Server  
 ```bash
 python run_loghawk.py
+# 🌐 HTTP:  http://127.0.0.1:8765 ✅ (Recommended - Works with all tools)
+# 🔒 HTTPS: https://127.0.0.1:8766 ⚠️ (Self-signed cert - Limited compatibility)
 ```
-- **HTTP**: `http://127.0.0.1:8765` ✅ **RECOMMENDED - Works with all clients**
-- **HTTPS**: `https://127.0.0.1:8766` ⚠️ **Self-signed certificate - Limited compatibility**
 
-### 3. Configure Log Folders
-- **Backend logs**: `./logs` (default)
-- **Frontend logs**: `./frontend_logs` (default)  
-- **Browser logs**: `./browser_logs` (auto-generated)
+### Step 3: Connect Your AI 
+**For Claude Code users:**
+1. Add `loghawk_claude.xml` to your workspace
+2. Ask: *"Use LogHawk to analyze my logs"*
+3. Claude automatically runs: `curl "http://127.0.0.1:8765/api/logs?preset=full_stack_web"`
+
+**For other AI tools:**
+```bash
+curl "http://127.0.0.1:8765/api/logs?preset=react_debugging"
+```
+
+## ✅ Verify Installation
+```bash
+python test_install.py  # Comprehensive installation check
+```
+
+## 🖥️ Platform Support
+
+### Windows ✅
+```cmd
+# Install Python 3.8+ from python.org
+pip install -r requirements.txt
+playwright install chromium
+python run_loghawk.py
+```
+
+### macOS ✅  
+```bash
+brew install python@3.11
+pip3 install -r requirements.txt
+playwright install chromium
+python3 run_loghawk.py
+```
+
+### Linux ✅ (Fastest Performance)
+```bash
+# Ubuntu/Debian
+sudo apt update && sudo apt install python3 python3-pip
+pip3 install -r requirements.txt
+playwright install chromium
+python3 run_loghawk.py
+
+# Red Hat/CentOS/Fedora
+sudo dnf install python3 python3-pip
+pip3 install -r requirements.txt
+playwright install chromium
+python3 run_loghawk.py
+```
+
+## 🤖 Claude Code AI Integration
+
+LogHawk includes comprehensive Claude Code integration via `loghawk_claude.xml`:
+
+### How to Use with Claude Code
+1. **Add Integration File**: Place `loghawk_claude.xml` in your Claude Code workspace
+2. **Natural Language**: Ask *"Use LogHawk to analyze my application logs"*
+3. **Automatic API Calls**: Claude automatically fetches filtered logs with optimal parameters
+4. **Structured Analysis**: Receives JSON responses designed for AI consumption
+
+### Example Claude Code Workflow
+```
+You: "My React app is crashing on user interactions"
+Claude Code: [Uses LogHawk integration]
+Claude: "I found 3 issues in your logs:
+1. useState hook error in UserProfile.jsx:47
+2. Failed API call to /api/users (CORS issue) 
+3. Unhandled click event on submit button
+Let me fix these..."
+```
+
+**Before LogHawk**: 5+ minutes of manual log hunting per AI interaction  
+**With LogHawk**: AI gets full context in 1 API call
+
+## ✨ Key Features
+
+- **🧠 AI-Native Design** - Direct API access with structured JSON responses
+- **🎯 Smart Presets** - `react_debugging`, `api_testing`, `full_stack_web`, `infrastructure_monitoring`
+- **🔍 Multi-Technology** - 197+ keywords across React, Python, Java, Node.js, Go, Infrastructure
+- **🚀 Real-Time Browser Capture** - Playwright integration for live frontend debugging
+- **🌙 Professional UI** - Dark/light themes with GitHub-inspired design
+- **🏷️ Interactive Filtering** - Visual filter badges with one-click removal
+- **📡 RESTful API** - Complete programmatic access for automation
+- **🖥️ Cross-Platform** - Windows, macOS, Linux support
 
 ## 🔧 Usage
 
-### Modern Web Interface
+### Web Interface
 Open `http://127.0.0.1:8765` in your browser for the full-featured LogHawk interface:
 
 - **🌙 Theme Toggle**: Switch between dark and light modes with persistence
@@ -183,15 +264,116 @@ LogHawk automatically detects and filters important log levels:
 - File types: `.log`, `.txt`, `.json` files
 - Sorting: By modification time (newest first)
 
+## 🔧 Troubleshooting
+
+### Installation Issues
+
+#### ❌ "playwright install chromium" Failed
+**Solution**: Install system dependencies first
+```bash
+# Ubuntu/Debian
+sudo apt-get install -y wget ca-certificates fonts-liberation libasound2 libatk1.0-0 libc6 libcairo2 libcups2 libdbus-1-3 libgdk-pixbuf2.0-0 libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcomposite1 libxcursor1 libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 libxss1 libxtst6
+
+# macOS
+brew install --cask microsoft-edge  # Alternative browser option
+```
+
+#### ❌ "Permission denied" on Linux/macOS
+```bash
+pip3 install --user -r requirements.txt  # Install to user directory
+python3 -m playwright install chromium   # Use module syntax
+```
+
+#### ❌ Python Version Issues
+LogHawk requires **Python 3.8+**. Check with: `python --version`
+```bash
+# Install newer Python:
+# Ubuntu: sudo apt install python3.11
+# macOS: brew install python@3.11  
+# Windows: Download from python.org
+```
+
+### Runtime Issues
+
+#### ❌ "Connection refused" at http://127.0.0.1:8765
+**Solutions**:
+1. **Start the server**: `python run_loghawk.py`
+2. **Check ports**: `python kill_ports.py status`
+3. **Force restart**: `python kill_ports.py restart`
+4. **Try different port**: Edit `log_server.py` line with `port=8765`
+
+#### ❌ "No logs found"
+**Check log paths**:
+```bash
+curl "http://127.0.0.1:8765/api/paths"  # View current paths
+curl -X POST "http://127.0.0.1:8765/api/paths" -d "backend=./your_logs_folder"
+```
+
+#### ❌ SSL Certificate Issues (HTTPS)
+**Use HTTP instead**: `http://127.0.0.1:8765` (recommended for AI tools)
+```bash
+# If you need HTTPS, regenerate certificates:
+cd ssl/
+openssl req -x509 -newkey rsa:4096 -keyout loghawk-key.pem -out loghawk-cert.pem -days 365 -nodes
+```
+
+### AI Integration Issues
+
+#### ❌ Claude Code WebFetch SSL Problems  
+**Solution**: Use curl instead of WebFetch
+```bash
+# Add to Claude Code instructions:
+curl "http://127.0.0.1:8765/api/logs?preset=full_stack_web"
+```
+
+#### ❌ Empty Results from API
+**Try broader filters**:
+```bash
+curl "http://127.0.0.1:8765/api/logs?categories=core_levels&max_lines=0"
+```
+
+### Platform-Specific Issues
+
+#### Windows: "python command not found"
+- Install Python from [python.org](https://python.org)
+- Check "Add Python to PATH" during installation
+- Use `py` instead of `python`: `py run_loghawk.py`
+
+#### macOS: Certificate verification failed  
+```bash
+/Applications/Python\ 3.x/Install\ Certificates.command  # Run Python's cert installer
+```
+
+#### Linux: Browser crashes in headless mode
+```bash
+export DISPLAY=:99  # Set virtual display
+Xvfb :99 -screen 0 1024x768x24 &  # Start virtual framebuffer
+```
+
+### Performance Issues
+
+#### Slow log analysis
+1. **Reduce file scope**: `max_files=1` for recent logs only
+2. **Limit lines**: `max_lines=500` for quick analysis  
+3. **Use presets**: More efficient than manual category combinations
+4. **Specific keywords**: `error,timeout` instead of broad regex patterns
+
+### Getting Help
+
+1. **Run diagnostics**: `python test_install.py`
+2. **Check server status**: `python kill_ports.py status`
+3. **Review logs**: Check console output when starting `python run_loghawk.py`
+4. **GitHub Issues**: Report bugs with diagnostic output
+
 ## 🏗️ Architecture
 
-LogHawk is built with modern web technologies:
-- **FastAPI** - High-performance async web framework
-- **Uvicorn** - ASGI server for production deployment  
-- **Playwright** - Browser automation and log capture
-- **Advanced CSS** - Custom properties system enabling smooth dark/light themes
-- **Modern JavaScript** - Event-driven theme management and interactive filtering
-- **Responsive Design** - Mobile-first approach with professional UI components
+**Cross-Platform Technology Stack:**
+- **FastAPI** - High-performance async web framework (Python 3.8+)
+- **Uvicorn** - Production ASGI server with SSL support
+- **Playwright** - Cross-platform browser automation (Chromium)
+- **Modern CSS** - Custom properties for smooth dark/light themes
+- **Vanilla JavaScript** - Event-driven UI with zero dependencies
+- **RESTful Design** - JSON APIs optimized for AI consumption
 
 ## 📄 License
 
