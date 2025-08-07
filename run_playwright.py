@@ -8,18 +8,24 @@ Saves logs to browser_logs/ folder for analysis with log_server.py
 import asyncio
 import json
 import os
+import signal
+import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional, Tuple
 
 from playwright.async_api import async_playwright, Page, BrowserContext
 
 
 class BrowserLogCapture:
-    def __init__(self, headless: bool = False, log_dir: str = "browser_logs"):
+    def __init__(self, headless: bool = False, log_dir: str = "browser_logs", dry_run: bool = False):
         self.headless = headless
         self.log_dir = Path(log_dir)
-        self.log_dir.mkdir(exist_ok=True)
+        self.dry_run = dry_run
+        
+        # Only create directory if not in dry-run mode
+        if not dry_run:
+            self.log_dir.mkdir(exist_ok=True)
         
         # Storage for captured logs
         self.console_logs: List[Dict[str, Any]] = []
@@ -29,6 +35,8 @@ class BrowserLogCapture:
         # Session info
         self.session_id = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.start_time = datetime.now()
+        self.logs_saved = False
+        self.should_exit = False
         
     def _format_timestamp(self, dt: datetime = None) -> str:
         """Format timestamp for log entries"""
@@ -113,9 +121,33 @@ class BrowserLogCapture:
         page.on("response", on_response)
         page.on("pageerror", on_page_error)
     
-    def save_logs(self) -> tuple[str, str]:
-        """Save captured logs to files"""
+    def save_logs(self, force_save: bool = False) -> Tuple[Optional[str], Optional[str], Dict[str, int]]:
+        """Save captured logs to files or return statistics if dry-run mode
+        
+        Args:
+            force_save: Save even in dry-run mode if True
+            
+        Returns:
+            Tuple of (json_file_path, log_file_path, statistics)
+            File paths are None in dry-run mode unless force_save=True
+        """
+        if self.logs_saved and not force_save:
+            return None, None, {}
+            
         timestamp_suffix = self.session_id
+        
+        # Prepare statistics
+        stats = {
+            "total_console_messages": len(self.console_logs),
+            "total_network_requests": len(self.network_requests),
+            "total_errors": len(self.errors),
+            "javascript_errors": len([e for e in self.errors if e['type'] == 'javascript_error']),
+            "network_errors": len([e for e in self.errors if e['type'] == 'network_error'])
+        }
+        
+        # If dry-run mode and not forcing save, just return statistics
+        if self.dry_run and not force_save:
+            return None, None, stats
         
         # Prepare combined log data
         log_data = {
@@ -123,14 +155,15 @@ class BrowserLogCapture:
                 "session_id": self.session_id,
                 "start_time": self.start_time.isoformat(),
                 "end_time": datetime.now().isoformat(),
-                "total_console_messages": len(self.console_logs),
-                "total_network_requests": len(self.network_requests),
-                "total_errors": len(self.errors)
+                **stats
             },
             "console_logs": self.console_logs,
             "network_requests": self.network_requests,
             "errors": self.errors
         }
+        
+        # Ensure log directory exists
+        self.log_dir.mkdir(exist_ok=True)
         
         # Save JSON file
         json_file = self.log_dir / f"browser_console_{timestamp_suffix}.json"
@@ -151,25 +184,76 @@ class BrowserLogCapture:
             
             # Write network errors
             if self.errors:
-                f.write(f"\n# Network Errors ({len(self.errors)})\n")
+                f.write(f"\n# Network Errors ({stats['network_errors']})\n")
                 for error in self.errors:
                     if error['type'] == 'network_error':
                         f.write(f"{error['timestamp']} [ERROR] {error['method']} {error['url']} - {error['status']} {error['status_text']}\n")
             
             # Write JavaScript errors
-            js_errors = [e for e in self.errors if e['type'] == 'javascript_error']
-            if js_errors:
-                f.write(f"\n# JavaScript Errors ({len(js_errors)})\n")
-                for error in js_errors:
-                    f.write(f"{error['timestamp']} [ERROR] {error['message']}\n")
+            if stats['javascript_errors'] > 0:
+                f.write(f"\n# JavaScript Errors ({stats['javascript_errors']})\n")
+                for error in self.errors:
+                    if error['type'] == 'javascript_error':
+                        f.write(f"{error['timestamp']} [ERROR] {error['message']}\n")
         
-        return str(json_file), str(log_file)
+        self.logs_saved = True
+        return str(json_file), str(log_file), stats
+    
+    def _setup_signal_handlers(self):
+        """Setup signal handlers for graceful shutdown"""
+        def signal_handler(signum, frame):
+            print(f"\n[STOP] Received signal {signum}, initiating graceful shutdown...")
+            self.should_exit = True
+        
+        # Handle common termination signals
+        signal.signal(signal.SIGINT, signal_handler)  # Ctrl+C
+        if hasattr(signal, 'SIGTERM'):
+            signal.signal(signal.SIGTERM, signal_handler)  # Termination
+    
+    def _get_user_choice(self) -> str:
+        """Get user choice for saving logs when exiting
+        
+        Returns:
+            'y' for yes, 'n' for no, 'd' for dry-run stats only
+        """
+        if self.dry_run:
+            return 'd'  # Always show stats in dry-run mode
+            
+        while True:
+            try:
+                choice = input("\n[SAVE] Save captured logs? (y)es/(n)o/(d)ry-run stats: ").lower().strip()
+                if choice in ['y', 'yes', '']:
+                    return 'y'
+                elif choice in ['n', 'no']:
+                    return 'n'
+                elif choice in ['d', 'dry', 'dry-run', 'stats']:
+                    return 'd'
+                else:
+                    print("Please enter 'y', 'n', or 'd'")
+            except (EOFError, KeyboardInterrupt):
+                print("\nDefaulting to save logs...")
+                return 'y'
+    
+    def _display_session_stats(self, stats: Dict[str, int]):
+        """Display session statistics"""
+        print(f"\n[STATS] Session Statistics:")
+        print(f"   Console messages: {stats['total_console_messages']}")
+        print(f"   Network requests: {stats['total_network_requests']}")
+        print(f"   JavaScript errors: {stats['javascript_errors']}")
+        print(f"   Network errors: {stats['network_errors']}")
+        print(f"   Total errors: {stats['total_errors']}")
     
     async def start_interactive_session(self, url: str = "https://google.com") -> None:
         """Start interactive browser session with log capture"""
+        # Setup signal handlers for graceful shutdown
+        self._setup_signal_handlers()
+        
         async with async_playwright() as p:
-            print(f"🚀 Starting browser log capture session: {self.session_id}")
-            print(f"📁 Logs will be saved to: {self.log_dir}")
+            print(f"[START] Browser log capture session: {self.session_id}")
+            if self.dry_run:
+                print(f"[DRY-RUN] Logs will NOT be saved to disk")
+            else:
+                print(f"[LOGS] Will be saved to: {self.log_dir}")
             
             # Launch browser
             browser = await p.chromium.launch(
@@ -188,53 +272,82 @@ class BrowserLogCapture:
             await self.setup_page_listeners(page)
             
             # Navigate to initial URL
-            print(f"🌐 Navigating to: {url}")
+            print(f"[NAV] Navigating to: {url}")
             await page.goto(url)
             
             print("\n" + "="*60)
-            print("🎯 INTERACTIVE BROWSER SESSION STARTED")
+            print("[SESSION] INTERACTIVE BROWSER SESSION STARTED")
             print("="*60)
             print("• Browser window is open - interact with the website")
             print("• All console logs, network requests, and errors are being captured")
-            print("• Press Ctrl+C to stop capture and save logs")
-            print("• Logs will be saved to browser_logs/ folder")
+            print("• Press Ctrl+C to stop capture")
+            if self.dry_run:
+                print("• DRY-RUN: Statistics will be shown but no files saved")
+            else:
+                print("• You'll be prompted whether to save logs when exiting")
             print("="*60 + "\n")
             
             try:
                 # Keep the session alive - user can interact with browser
-                while True:
-                    await asyncio.sleep(1)
+                while not self.should_exit:
+                    await asyncio.sleep(0.5)  # More responsive to signals
                     
             except KeyboardInterrupt:
-                print("\n🛑 Stopping capture session...")
-                
-                # Save logs
-                json_file, log_file = self.save_logs()
-                
-                print(f"✅ Logs saved:")
-                print(f"   📄 JSON: {json_file}")
-                print(f"   📄 TXT:  {log_file}")
-                print(f"📊 Captured {len(self.console_logs)} console messages")
-                print(f"🌐 Captured {len(self.network_requests)} network requests")
-                print(f"❌ Captured {len(self.errors)} errors")
+                print("\n[STOP] Stopping capture session...")
+            except Exception as e:
+                print(f"\n[WARN] Session ended unexpectedly: {e}")
+                print("[STOP] Stopping capture session...")
             
             finally:
+                # Always handle log saving here to ensure it happens
+                print(f"\n[SUMMARY] Session Summary (ID: {self.session_id}):")
+                
+                # Get user choice for saving (unless already saved or dry-run)
+                choice = self._get_user_choice() if not self.logs_saved else 'y'
+                
+                if choice == 'n':
+                    print("[SKIP] Logs not saved (user choice)")
+                    _, _, stats = self.save_logs()  # Get stats without saving
+                    self._display_session_stats(stats)
+                elif choice == 'd' or self.dry_run:
+                    print("[DRY-RUN] Showing statistics without saving logs")
+                    _, _, stats = self.save_logs()  # Get stats without saving
+                    self._display_session_stats(stats)
+                else:
+                    # Save logs
+                    json_file, log_file, stats = self.save_logs(force_save=True)
+                    
+                    if json_file and log_file:
+                        print(f"[SAVED] Logs saved:")
+                        print(f"   JSON: {json_file}")
+                        print(f"   TXT:  {log_file}")
+                        self._display_session_stats(stats)
+                    else:
+                        print("[WARN] No new logs to save")
+                        self._display_session_stats(stats)
+                
                 await browser.close()
+                print("[CLOSED] Browser session closed")
 
 
 async def main():
     """Main entry point"""
     import argparse
     
-    parser = argparse.ArgumentParser(description="Interactive Browser Log Capture")
+    parser = argparse.ArgumentParser(description="Interactive Browser Log Capture with LogHawk")
     parser.add_argument("--url", default="https://google.com", help="Initial URL to navigate to")
     parser.add_argument("--headless", action="store_true", help="Run browser in headless mode")
     parser.add_argument("--log-dir", default="browser_logs", help="Directory to save logs")
+    parser.add_argument("--dry-run", action="store_true", help="Run without saving logs (show stats only)")
     
     args = parser.parse_args()
     
     # Create and start log capture
-    capture = BrowserLogCapture(headless=args.headless, log_dir=args.log_dir)
+    capture = BrowserLogCapture(
+        headless=args.headless, 
+        log_dir=args.log_dir,
+        dry_run=args.dry_run
+    )
     await capture.start_interactive_session(args.url)
 
 
