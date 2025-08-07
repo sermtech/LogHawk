@@ -177,106 +177,819 @@ HTML_TEMPLATE = """
 <head>
     <title>LogHawk - Advanced Log Analysis Platform</title>
     <style>
-        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
-               background: #f8f9fa; padding: 20px; margin: 0; color: #212529; }}
-        h1 {{ color: #495057; margin-bottom: 30px; text-align: center; }}
-        h2 {{ color: #495057; margin-top: 30px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; }}
+        /* ===== CSS CUSTOM PROPERTIES (THEME SYSTEM) ===== */
+        :root {{
+            /* Dark Theme (Default) */
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-accent: #1f2937;
+            --border-primary: #30363d;
+            --border-secondary: #21262d;
+            --border-accent: #3d444d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-muted: #656d76;
+            --text-inverse: #0d1117;
+            --accent-primary: #58a6ff;
+            --accent-hover: #4495e6;
+            --success: #3fb950;
+            --success-hover: #2ea043;
+            --warning: #f85149;
+            --warning-hover: #da3633;
+            --info: #79c0ff;
+            --shadow-sm: rgba(0, 0, 0, 0.3);
+            --shadow-md: rgba(0, 0, 0, 0.4);
+            --shadow-lg: rgba(0, 0, 0, 0.5);
+            --glow: rgba(88, 166, 255, 0.3);
+        }}
         
-        /* Main container */
-        .container {{ max-width: 1400px; margin: 0 auto; }}
+        [data-theme="light"] {{
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f8fa;
+            --bg-tertiary: #f1f3f4;
+            --bg-accent: #e1e7ed;
+            --border-primary: #d0d7de;
+            --border-secondary: #e1e7ed;
+            --border-accent: #d8dee4;
+            --text-primary: #24292f;
+            --text-secondary: #656d76;
+            --text-muted: #8b949e;
+            --text-inverse: #ffffff;
+            --accent-primary: #0969da;
+            --accent-hover: #0860ca;
+            --success: #1a7f37;
+            --success-hover: #197833;
+            --warning: #cf222e;
+            --warning-hover: #a40e26;
+            --info: #218bff;
+            --shadow-sm: rgba(31, 35, 40, 0.04);
+            --shadow-md: rgba(31, 35, 40, 0.08);
+            --shadow-lg: rgba(31, 35, 40, 0.12);
+            --glow: rgba(9, 105, 218, 0.3);
+        }}
         
-        /* Form styles */
-        form {{ background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; }}
+        /* ===== BASE STYLES ===== */
+        * {{
+            box-sizing: border-box;
+        }}
         
-        /* Folder selection */
-        .folder-section {{ margin-bottom: 25px; }}
-        label {{ display: block; margin-bottom: 8px; font-weight: 600; color: #495057; }}
+        body {{ 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 20px;
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }}
+        
+        /* ===== HEADER STYLES ===== */
+        .header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 2px 8px var(--shadow-sm);
+        }}
+        
+        .header-brand {{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }}
+        
+        .header-brand h1 {{
+            color: var(--text-primary);
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }}
+        
+        .header-subtitle {{
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }}
+        
+        .header-controls {{
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }}
+        
+        .theme-toggle {{
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }}
+        
+        .theme-toggle:hover {{
+            background: var(--bg-accent);
+            border-color: var(--border-accent);
+            transform: translateY(-1px);
+        }}
+        
+        .theme-icon {{
+            font-size: 16px;
+        }}
+        
+        /* ===== MAIN CONTAINER ===== */
+        .container {{ 
+            max-width: 1400px; 
+            margin: 0 auto; 
+        }}
+        
+        /* ===== CARD-BASED LAYOUT ===== */
+        .card {{
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px var(--shadow-sm);
+            transition: all 0.3s ease;
+        }}
+        
+        .card:hover {{
+            box-shadow: 0 4px 16px var(--shadow-md);
+        }}
+        
+        .card-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-secondary);
+        }}
+        
+        .card-title {{
+            color: var(--text-primary);
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }}
+        
+        /* ===== FORM STYLES ===== */
+        .folder-section {{ 
+            margin-bottom: 24px; 
+        }}
+        
+        label {{ 
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }}
+        
         input[type=text], input[type=number], textarea {{ 
-            width: 100%; padding: 10px; border: 2px solid #e9ecef; border-radius: 5px; 
-            font-size: 14px; transition: border-color 0.3s; box-sizing: border-box; 
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s ease;
         }}
+        
         input[type=text]:focus, input[type=number]:focus, textarea:focus {{ 
-            border-color: #0d6efd; outline: none; box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25); 
+            border-color: var(--accent-primary);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--glow);
+            background: var(--bg-secondary);
         }}
         
-        .folder-input-group {{ display: flex; gap: 10px; align-items: center; }}
-        .folder-input-group input {{ flex: 1; margin-right: 10px; }}
+        input[type=text]::placeholder, textarea::placeholder {{
+            color: var(--text-muted);
+        }}
         
-        /* Button styles */
+        .folder-input-group {{ 
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }}
+        
+        .folder-input-group input {{ 
+            flex: 1;
+            margin-right: 0;
+        }}
+        
+        /* ===== ENHANCED BUTTON SYSTEM ===== */
         button {{ 
-            padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; 
-            font-weight: 600; transition: all 0.3s; font-size: 14px; 
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }}
-        .scan-btn {{ background: #28a745; color: white; font-size: 16px; padding: 12px 30px; }}
-        .scan-btn:hover {{ background: #218838; transform: translateY(-1px); }}
-        .browse-btn {{ background: #6c757d; color: white; padding: 8px 15px; font-size: 12px; }}
-        .browse-btn:hover {{ background: #545b62; }}
-        .preset-btn {{ background: #17a2b8; color: white; margin: 5px; padding: 8px 15px; font-size: 13px; }}
-        .preset-btn:hover {{ background: #138496; }}
-        .preset-btn.active {{ background: #ffc107; color: #212529; }}
         
-        /* Filter accordion */
-        .filter-section {{ margin: 25px 0; }}
-        .filter-accordion {{ border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 15px; }}
+        .btn-primary {{
+            background: var(--success);
+            color: var(--text-inverse);
+        }}
+        
+        .btn-primary:hover {{
+            background: var(--success-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(63, 185, 80, 0.3);
+        }}
+        
+        .btn-secondary {{
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-primary);
+        }}
+        
+        .btn-secondary:hover {{
+            background: var(--bg-accent);
+            border-color: var(--border-accent);
+        }}
+        
+        .btn-accent {{
+            background: var(--accent-primary);
+            color: var(--text-inverse);
+        }}
+        
+        .btn-accent:hover {{
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+        }}
+        
+        .btn-small {{
+            padding: 6px 12px;
+            font-size: 12px;
+        }}
+        
+        .btn-large {{
+            padding: 14px 28px;
+            font-size: 16px;
+        }}
+        
+        /* Legacy button classes for compatibility */
+        .scan-btn {{ 
+            background: var(--success);
+            color: var(--text-inverse);
+            font-size: 16px;
+            padding: 12px 30px;
+        }}
+        .scan-btn:hover {{ 
+            background: var(--success-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(63, 185, 80, 0.3);
+        }}
+        
+        .browse-btn {{ 
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-primary);
+            padding: 8px 15px;
+            font-size: 12px;
+        }}
+        .browse-btn:hover {{ 
+            background: var(--bg-accent);
+            border-color: var(--border-accent);
+        }}
+        
+        .preset-btn {{ 
+            background: var(--accent-primary);
+            color: var(--text-inverse);
+            margin: 5px;
+            padding: 8px 15px;
+            font-size: 13px;
+        }}
+        .preset-btn:hover {{ 
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }}
+        .preset-btn.active {{ 
+            background: var(--warning);
+            color: var(--text-inverse);
+            box-shadow: 0 0 0 2px rgba(248, 81, 73, 0.3);
+        }}
+        
+        /* ===== FILTER SYSTEM ===== */
+        .filter-section {{ 
+            margin: 25px 0; 
+        }}
+        
+        .filter-accordion {{ 
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }}
+        
         .filter-header {{ 
-            background: #f8f9fa; padding: 15px; cursor: pointer; border-bottom: 1px solid #dee2e6;
-            display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+            background: var(--bg-tertiary);
+            padding: 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
         }}
-        .filter-header:hover {{ background: #e9ecef; }}
-        .filter-header.active {{ background: #e7f3ff; color: #0d6efd; }}
-        .filter-content {{ padding: 15px; display: none; background: #fff; }}
-        .filter-content.active {{ display: block; }}
         
-        .filter-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }}
-        .filter-item {{ display: flex; align-items: center; padding: 5px; }}
-        .filter-item input[type=checkbox] {{ margin-right: 8px; }}
-        .filter-item label {{ margin: 0; font-weight: normal; cursor: pointer; }}
+        .filter-header:hover {{ 
+            background: var(--bg-accent);
+        }}
         
-        /* Quick presets */
-        .preset-section {{ margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; }}
-        .preset-section h3 {{ margin-top: 0; color: #495057; }}
+        .filter-header.active {{ 
+            background: var(--accent-primary);
+            color: var(--text-inverse);
+        }}
         
-        /* Custom keywords */
-        .custom-section {{ margin: 20px 0; }}
-        .custom-section textarea {{ height: 80px; font-family: monospace; }}
-        .regex-option {{ margin-top: 10px; }}
+        .filter-content {{ 
+            padding: 15px;
+            display: none;
+            background: var(--bg-secondary);
+        }}
         
-        /* Folder browser */
+        .filter-content.active {{ 
+            display: block; 
+        }}
+        
+        .filter-grid {{ 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }}
+        
+        .filter-item {{ 
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }}
+        
+        .filter-item:hover {{
+            background: var(--bg-tertiary);
+        }}
+        
+        .filter-item input[type=checkbox] {{ 
+            margin-right: 10px;
+            accent-color: var(--accent-primary);
+        }}
+        
+        .filter-item label {{ 
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+            color: var(--text-primary);
+        }}
+        
+        /* ===== ACTIVE FILTERS ===== */
+        .active-filters-section {{
+            margin: 20px 0;
+            padding: 16px;
+            background: var(--bg-accent);
+            border-radius: 8px;
+            border: 1px solid var(--border-accent);
+        }}
+        
+        .active-filters-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }}
+        
+        .active-filters-header h4 {{
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+        }}
+        
+        .active-filters-container {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }}
+        
+        .filter-badge {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: var(--accent-primary);
+            color: var(--text-inverse);
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }}
+        
+        .filter-badge:hover {{
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }}
+        
+        .filter-badge-remove {{
+            background: none;
+            border: none;
+            color: var(--text-inverse);
+            cursor: pointer;
+            padding: 0;
+            margin-left: 4px;
+            font-size: 14px;
+            line-height: 1;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }}
+        
+        .filter-badge-remove:hover {{
+            opacity: 1;
+        }}
+        
+        .preset-badge {{
+            background: var(--warning);
+        }}
+        
+        .preset-badge:hover {{
+            background: var(--warning-hover);
+        }}
+        
+        .custom-badge {{
+            background: var(--success);
+        }}
+        
+        .custom-badge:hover {{
+            background: var(--success-hover);
+        }}
+
+        /* ===== PRESET SECTION ===== */
+        .preset-section {{ 
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border: 1px solid var(--border-secondary);
+        }}
+        
+        .preset-section h3 {{ 
+            margin-top: 0;
+            color: var(--text-primary);
+            font-size: 16px;
+        }}
+        
+        /* ===== CUSTOM KEYWORDS ===== */
+        .custom-section {{ 
+            margin: 20px 0; 
+        }}
+        
+        .custom-section textarea {{ 
+            height: 100px;
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            color: var(--text-primary);
+            resize: vertical;
+        }}
+        
+        .regex-option {{ 
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }}
+        
+        .regex-option input[type=checkbox] {{
+            accent-color: var(--accent-primary);
+        }}
+        
+        .regex-option label {{
+            color: var(--text-primary);
+            font-weight: 500;
+        }}
+        
+        /* ===== FOLDER BROWSER ===== */
         .folder-browser {{ 
-            background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; 
-            padding: 15px; margin-top: 10px; max-height: 250px; overflow-y: auto; display: none; 
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            display: none;
         }}
-        .folder-item {{ cursor: pointer; padding: 8px; border-radius: 3px; margin: 2px 0; }}
-        .folder-item:hover {{ background: #e9ecef; }}
-        .folder-item.selected {{ background: #0d6efd; color: white; }}
-        .folder-up {{ color: #6c757d; font-weight: bold; }}
-        .folder-dir {{ color: #0d6efd; }}
-        .folder-path {{ background: #dee2e6; padding: 8px; border-radius: 3px; margin-bottom: 10px; font-weight: bold; }}
         
-        /* Log display */
+        .folder-item {{ 
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 2px 0;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+        }}
+        
+        .folder-item:hover {{ 
+            background: var(--bg-accent);
+        }}
+        
+        .folder-item.selected {{ 
+            background: var(--accent-primary);
+            color: var(--text-inverse);
+        }}
+        
+        .folder-up {{ 
+            color: var(--text-secondary);
+            font-weight: bold;
+        }}
+        
+        .folder-dir {{ 
+            color: var(--accent-primary);
+        }}
+        
+        .folder-path {{ 
+            background: var(--bg-accent);
+            color: var(--text-primary);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 13px;
+        }}
+        
+        /* ===== ENHANCED LOG DISPLAY ===== */
+        .log-section {{
+            margin-top: 30px;
+        }}
+        
+        .log-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }}
+        
+        .log-title {{
+            color: var(--text-primary);
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }}
+        
+        .log-display-container {{
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+        }}
+        
+        .log-display-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--bg-accent);
+            border-bottom: 1px solid var(--border-primary);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }}
+        
+        .log-stats {{
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }}
+        
+        .log-level-indicator {{
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }}
+        
+        .log-level-error {{
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--warning);
+        }}
+        
+        .log-level-warn {{
+            background: rgba(251, 188, 4, 0.2);
+            color: #fbbf04;
+        }}
+        
+        .log-level-info {{
+            background: rgba(88, 166, 255, 0.2);
+            color: var(--accent-primary);
+        }}
+        
+        .log-level-debug {{
+            background: rgba(121, 192, 255, 0.2);
+            color: var(--info);
+        }}
+        
         textarea.log-display {{ 
-            width: 100%; height: 400px; background: #1e1e1e; color: #00ff00; 
-            padding: 15px; border: none; font-family: 'Consolas', 'Monaco', monospace; 
-            border-radius: 5px; resize: vertical; font-size: 13px; line-height: 1.4;
+            width: 100%;
+            height: 450px;
+            background: var(--bg-tertiary);
+            color: var(--info);
+            padding: 20px;
+            border: 1px solid var(--border-primary);
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+            border-radius: 0;
+            resize: vertical;
+            font-size: 13px;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            border-top: none;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
         }}
         
-        /* Settings row */
-        .settings-row {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin: 20px 0; }}
-        .settings-item {{ display: flex; flex-direction: column; }}
+        textarea.log-display:focus {{
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--glow);
+            outline: none;
+        }}
         
-        /* Responsive */
+        /* Syntax highlighting styles (for future enhancement) */
+        .log-entry-error {{
+            color: var(--warning);
+        }}
+        
+        .log-entry-warn {{
+            color: #fbbf04;
+        }}
+        
+        .log-entry-info {{
+            color: var(--accent-primary);
+        }}
+        
+        .log-entry-debug {{
+            color: var(--info);
+        }}
+        
+        .log-entry-timestamp {{
+            color: var(--text-muted);
+        }}
+        
+        .log-entry-filename {{
+            color: var(--text-secondary);
+            font-style: italic;
+        }}
+        
+        /* ===== SETTINGS ROW ===== */
+        .settings-row {{ 
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }}
+        
+        .settings-item {{ 
+            display: flex;
+            flex-direction: column;
+        }}
+        
+        /* ===== LOADING STATES ===== */
+        .loading {{
+            opacity: 0.6;
+            pointer-events: none;
+            position: relative;
+        }}
+        
+        .loading::after {{
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid var(--border-primary);
+            border-top: 2px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }}
+        
+        @keyframes spin {{
+            0% {{ transform: rotate(0deg); }}
+            100% {{ transform: rotate(360deg); }}
+        }}
+        
+        /* ===== RESPONSIVE DESIGN ===== */
         @media (max-width: 768px) {{
-            .settings-row {{ grid-template-columns: 1fr; }}
-            .filter-grid {{ grid-template-columns: 1fr; }}
-            .folder-input-group {{ flex-direction: column; align-items: stretch; }}
+            .header {{
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }}
+            
+            .header-controls {{
+                justify-content: center;
+            }}
+            
+            .settings-row {{ 
+                grid-template-columns: 1fr; 
+            }}
+            
+            .filter-grid {{ 
+                grid-template-columns: 1fr; 
+            }}
+            
+            .folder-input-group {{ 
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }}
+            
+            .card {{
+                padding: 16px;
+            }}
+        }}
+        
+        @media (max-width: 480px) {{
+            body {{
+                padding: 10px;
+            }}
+            
+            .header-brand h1 {{
+                font-size: 24px;
+            }}
+        }}
+        
+        /* ===== ACCESSIBILITY ===== */
+        @media (prefers-reduced-motion: reduce) {{
+            * {{
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }}
+        }}
+        
+        /* Focus indicators */
+        button:focus-visible, input:focus-visible, textarea:focus-visible {{
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
         }}
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🦅 LogHawk</h1>
-        <p style="text-align: center; color: #6c757d; margin-top: -20px; margin-bottom: 30px; font-size: 16px;">Advanced Multi-Technology Log Analysis Platform</p>
-        <form method="post" action="/" id="logForm">
+        <!-- Enhanced Header -->
+        <div class="header">
+            <div class="header-brand">
+                <div>
+                    <h1>🦅 LogHawk</h1>
+                    <div class="header-subtitle">Advanced Multi-Technology Log Analysis Platform</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                    <span class="theme-icon" id="themeIcon">🌙</span>
+                    <span id="themeText">Dark</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Form Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📁 Configuration & Filtering</h3>
+            </div>
+            <form method="post" action="/" id="logForm">
             <!-- Folder Selection -->
             <div class="folder-section">
                 <label>Backend Log Folder:</label>
@@ -294,6 +1007,15 @@ HTML_TEMPLATE = """
                     <button type="button" class="browse-btn" onclick="toggleBrowser('frontend')">Browse</button>
                 </div>
                 <div id="frontend-browser" class="folder-browser"></div>
+            </div>
+
+            <!-- Active Filters Display -->
+            <div id="activeFiltersSection" class="active-filters-section" style="display: none;">
+                <div class="active-filters-header">
+                    <h4>🏷️ Active Filters</h4>
+                    <button type="button" class="btn-secondary btn-small" onclick="clearAllFilters()">Clear All</button>
+                </div>
+                <div id="activeFilters" class="active-filters-container"></div>
             </div>
 
             <!-- Quick Presets -->
@@ -411,13 +1133,53 @@ HTML_TEMPLATE = """
                     <button type="submit" class="scan-btn">🔍 Analyze Logs</button>
                 </div>
             </div>
-        </form>
+            </form>
+        </div>
 
-        <h2>🖥️ Backend Logs</h2>
-        <textarea readonly class="log-display">{backend_logs}</textarea>
+        <!-- Log Results -->
+        <div class="log-section">
+            <div class="card">
+                <div class="log-header">
+                    <h3 class="log-title">🖥️ Backend Logs</h3>
+                </div>
+                <div class="log-display-container">
+                    <div class="log-display-header">
+                        <div class="log-stats">
+                            <span>Backend Analysis Results</span>
+                        </div>
+                        <div class="log-stats">
+                            <div class="log-level-indicator log-level-error">● ERROR</div>
+                            <div class="log-level-indicator log-level-warn">● WARN</div>
+                            <div class="log-level-indicator log-level-info">● INFO</div>
+                            <div class="log-level-indicator log-level-debug">● DEBUG</div>
+                        </div>
+                    </div>
+                    <textarea readonly class="log-display">{backend_logs}</textarea>
+                </div>
+            </div>
+        </div>
 
-        <h2>🌐 Frontend Logs</h2>
-        <textarea readonly class="log-display">{frontend_logs}</textarea>
+        <div class="log-section">
+            <div class="card">
+                <div class="log-header">
+                    <h3 class="log-title">🌐 Frontend Logs</h3>
+                </div>
+                <div class="log-display-container">
+                    <div class="log-display-header">
+                        <div class="log-stats">
+                            <span>Frontend Analysis Results</span>
+                        </div>
+                        <div class="log-stats">
+                            <div class="log-level-indicator log-level-error">● ERROR</div>
+                            <div class="log-level-indicator log-level-warn">● WARN</div>
+                            <div class="log-level-indicator log-level-info">● INFO</div>
+                            <div class="log-level-indicator log-level-debug">● DEBUG</div>
+                        </div>
+                    </div>
+                    <textarea readonly class="log-display">{frontend_logs}</textarea>
+                </div>
+            </div>
+        </div>
     </div>
     
     <script>
@@ -429,9 +1191,57 @@ HTML_TEMPLATE = """
         let currentPath = {{}};
         let currentPreset = '';
         
+        // ===== THEME MANAGEMENT =====
+        function initTheme() {{
+            const savedTheme = localStorage.getItem('loghawk-theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const defaultTheme = savedTheme || (systemPrefersDark ? 'dark' : 'dark'); // Default to dark
+            
+            setTheme(defaultTheme);
+            
+            // Listen for system theme changes
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {{
+                if (!localStorage.getItem('loghawk-theme')) {{
+                    setTheme(e.matches ? 'dark' : 'light');
+                }}
+            }});
+        }}
+        
+        function setTheme(theme) {{
+            const root = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (theme === 'light') {{
+                root.setAttribute('data-theme', 'light');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light';
+            }} else {{
+                root.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark';
+            }}
+            
+            localStorage.setItem('loghawk-theme', theme);
+        }}
+        
+        function toggleTheme() {{
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+        }}
+
         // Initialize filter categories on page load
         document.addEventListener('DOMContentLoaded', function() {{
+            initTheme();
             initializeFilterCategories();
+            
+            // Add event listeners for custom keywords and regex
+            document.getElementById('custom_keywords').addEventListener('input', updateActiveFilters);
+            document.getElementById('use_regex').addEventListener('change', updateActiveFilters);
+            
+            // Initialize active filters
+            updateActiveFilters();
         }});
 
         function initializeFilterCategories() {{
@@ -507,6 +1317,8 @@ HTML_TEMPLATE = """
                 
                 updateSelectedCategories();
             }}
+            
+            updateActiveFilters();
         }}
 
         function clearAllFilters() {{
@@ -528,6 +1340,97 @@ HTML_TEMPLATE = """
                 }}
             }});
             document.getElementById('selected_categories').value = selectedCategories.join(',');
+            updateActiveFilters();
+        }}
+        
+        // ===== ACTIVE FILTERS MANAGEMENT =====
+        function updateActiveFilters() {{
+            const activeFiltersSection = document.getElementById('activeFiltersSection');
+            const activeFiltersContainer = document.getElementById('activeFilters');
+            const badges = [];
+            
+            // Add preset badge
+            const currentPreset = document.getElementById('preset').value;
+            if (currentPreset && FILTER_PRESETS[currentPreset]) {{
+                badges.push({{
+                    type: 'preset',
+                    text: FILTER_PRESETS[currentPreset].name,
+                    value: currentPreset
+                }});
+            }}
+            
+            // Add category badges
+            Object.keys(FILTER_CATEGORIES).forEach(categoryId => {{
+                const checkboxes = document.querySelectorAll(`#${{categoryId}}-grid input[type=checkbox]:checked`);
+                if (checkboxes.length > 0) {{
+                    badges.push({{
+                        type: 'category',
+                        text: `${{FILTER_CATEGORIES[categoryId].name}} (${{checkboxes.length}})`,
+                        value: categoryId
+                    }});
+                }}
+            }});
+            
+            // Add custom keywords badge
+            const customKeywords = document.getElementById('custom_keywords').value.trim();
+            if (customKeywords) {{
+                const keywordCount = customKeywords.split(',').filter(k => k.trim()).length;
+                badges.push({{
+                    type: 'custom',
+                    text: `Custom Keywords (${{keywordCount}})`,
+                    value: 'custom_keywords'
+                }});
+            }}
+            
+            // Add regex badge
+            const useRegex = document.getElementById('use_regex').checked;
+            if (useRegex) {{
+                badges.push({{
+                    type: 'regex',
+                    text: 'Regex Enabled',
+                    value: 'use_regex'
+                }});
+            }}
+            
+            // Show/hide section based on active filters
+            if (badges.length > 0) {{
+                activeFiltersSection.style.display = 'block';
+                activeFiltersContainer.innerHTML = badges.map(badge => `
+                    <div class="filter-badge ${{badge.type}}-badge">
+                        <span>${{badge.text}}</span>
+                        <button type="button" class="filter-badge-remove" onclick="removeFilter('${{badge.type}}', '${{badge.value}}')" title="Remove filter">
+                            ×
+                        </button>
+                    </div>
+                `).join('');
+            }} else {{
+                activeFiltersSection.style.display = 'none';
+            }}
+        }}
+        
+        function removeFilter(type, value) {{
+            switch(type) {{
+                case 'preset':
+                    document.getElementById('preset').value = '';
+                    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+                    currentPreset = '';
+                    break;
+                    
+                case 'category':
+                    const checkboxes = document.querySelectorAll(`#${{value}}-grid input[type=checkbox]`);
+                    checkboxes.forEach(cb => cb.checked = false);
+                    break;
+                    
+                case 'custom':
+                    document.getElementById('custom_keywords').value = '';
+                    break;
+                    
+                case 'regex':
+                    document.getElementById('use_regex').checked = false;
+                    break;
+            }}
+            
+            updateSelectedCategories();
         }}
 
         async function toggleBrowser(inputId) {{
