@@ -14,6 +14,9 @@ LogHawk eliminates the painful cycle of manual log hunting that breaks AI-assist
 
 **This cycle kills productivity.** LogHawk makes AI agents truly autonomous by providing direct API access to intelligently filtered logs.
 
+
+<img width="1429" height="1798" alt="Image" src="https://github.com/user-attachments/assets/1787e620-e5c9-4e14-bdb7-826ffee8c56b" />
+
 ## 🚀 Quick Start (3 Steps)
 
 ### Step 1: Install LogHawk
